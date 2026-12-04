@@ -8,9 +8,12 @@ import { Gustav } from "@/components/Gustav";
 import { Rail } from "@/components/Rail";
 import { getMember } from "@/lib/auth";
 import { getNow } from "@/lib/demo-now";
-import { nextStop } from "@/lib/rail";
+import { HOT_DRINK_STOP } from "@/lib/perks";
+import { qrSvg } from "@/lib/qr";
+import { nextStop, STOPS } from "@/lib/rail";
 import { formatDate, formatDayMonth, historyLabel, type RailView } from "@/lib/rail-account";
 import { loadRailFromSupabase } from "@/lib/supabase-rail-store";
+import { StopDetail } from "./StopDetail";
 import "./rail-page.css";
 
 export const metadata: Metadata = { title: "Gustavi teekond · Minu konto" };
@@ -53,10 +56,17 @@ async function RailContent() {
     return <LoadError what="Sinu punkte" retry={PATH} />;
   }
 
+  // Until the rail can choose a stop (#97), show the last stop reached, or the first one.
+  const reached = STOPS.filter((stop) => stop.at <= view.lapPoints);
+  const stopAt = (reached.at(-1) ?? STOPS[0]).at;
+  const perk = view.perks.find((candidate) => candidate.stopAt === stopAt);
+  const qr = perk?.code && stopAt === HOT_DRINK_STOP ? await qrSvg(perk.code) : null;
+
   return (
     <>
       <Stats view={view} />
       <Rail points={view.lapPoints} />
+      <StopDetail stopAt={stopAt} points={view.lapPoints} perk={perk} qrSvg={qr} />
       <div className="rail-panels">
         <section className="history" aria-labelledby="history-title">
           <div className="history__head">

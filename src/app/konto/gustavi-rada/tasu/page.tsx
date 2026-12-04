@@ -10,7 +10,7 @@ import { loadOpenPrize, type OpenPrize } from "@/lib/supabase-prize";
 import { PrizeForm } from "./PrizeForm";
 
 const PATH = "/konto/gustavi-rada/tasu";
-const TITLE = "Gustavi rada";
+const TITLE = "Gustavi teekond";
 const BACK = "/konto/gustavi-rada";
 
 const time = new Intl.DateTimeFormat("et-EE", { timeZone: "Europe/Tallinn", hour: "2-digit", minute: "2-digit" });
@@ -41,7 +41,7 @@ async function OpenPrizeForm() {
         title={TITLE}
         backTo={BACK}
         variant="card"
-        footer={<Link className="btn" href={BACK}>Vaata Gustavi rada</Link>}
+        footer={<Link className="btn" href={BACK}>Vaata Gustavi teekonda</Link>}
       >
         <h1>Praegu pole tasu valida</h1>
         <p className="muted">

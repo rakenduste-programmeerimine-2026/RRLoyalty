@@ -1,14 +1,18 @@
-.account-menu { display: flex; flex-direction: column; gap: 2px; }
+/* The account menu as in the client's final prototype: icon rows with a line under each, the open page in teal. */
+.account-menu { display: flex; flex-direction: column; }
 .account-menu a {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-s);
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
   color: var(--ink);
-  font-size: 14px;
+  font: 700 16px/1.3 var(--serif);
   text-decoration: none;
 }
-.account-menu a:hover { background: var(--cream); }
-.account-menu a[aria-current] { border-color: var(--teal); background: var(--sky); font-weight: 600; }
+.account-menu li:first-child a { padding-top: 8px; }
+.account-menu a:hover,
+.account-menu a[aria-current] { color: var(--teal); }
+/* Tighter rows in the phone menu drawer (MobileMenu), kept here beside the rows they change. */
+.mobile-menu__drawer .account-menu a,
+.mobile-menu__drawer .account-menu li:first-child a { padding: 12px 8px; }

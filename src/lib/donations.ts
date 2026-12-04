@@ -54,7 +54,7 @@ export function donationsView(rows: DonationRow[]): DonationsView {
         amount: row.amount,
         school: row.school,
         createdAt: row.createdAt,
-        source: row.stopAt ? `Gustavi rada ${row.stopAt} p` : "Gustavi rada",
+        source: row.stopAt ? `Gustavi teekond ${row.stopAt} p` : "Gustavi teekond",
       })),
   };
 }

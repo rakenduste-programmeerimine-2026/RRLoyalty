@@ -100,7 +100,7 @@ export function Bag({ siteHeader, catalog, lapPoints, firstName, offerLastDay }:
         footer={
           <>
             <Link className="btn btn--ghost" href="/nimekaimud">Jätka ostlemist</Link>
-            <Link className="btn" href="/konto/gustavi-rada">Vaata Gustavi rada</Link>
+            <Link className="btn" href="/konto/gustavi-rada">Vaata Gustavi teekonda</Link>
           </>
         }
       >
@@ -108,7 +108,7 @@ export function Bag({ siteHeader, catalog, lapPoints, firstName, offerLastDay }:
         <h1 className="order-title">{firstName ? `Aitäh, ${firstName}!` : "Aitäh!"}</h1>
         <p className="muted order-text">Tellimus {order.orderNumber} on vormistatud · {formatEur(order.total)}</p>
         <div className="gain" role="status">
-          <b>+{order.points} punkti Gustavi rajale</b>
+          <b>+{order.points} punkti Gustavi teekonnale</b>
           {toNext && <Meter points={lapAfter} goal={toNext.at} />}
           {opened.map((stop) => (
             <p key={stop.at}>Jõudsid {stop.at} punkti peatusse: {lowerFirst(stop.label)}.</p>
@@ -138,7 +138,7 @@ export function Bag({ siteHeader, catalog, lapPoints, firstName, offerLastDay }:
           <span className="muted small">
             {offerLastDay
               ? "Nimepäeva −10% kehtib ainult täna."
-              : "Lisa raamat, et näha, mitu punkti see Gustavi rajale toob."}
+              : "Lisa raamat, et näha, mitu punkti see Gustavi teekonnale toob."}
           </span>
           {undo}
           <Link className="textlink" href="/nimekaimud">Vaata nimekaimude raamatuid</Link>
@@ -195,12 +195,12 @@ export function Bag({ siteHeader, catalog, lapPoints, firstName, offerLastDay }:
           ))}
           {undo}
           <div className="gain">
-            <b>+{summary.earned} punkti Gustavi rajale</b>
+            <b>+{summary.earned} punkti Gustavi teekonnale</b>
             <Meter points={pointsAfter} goal={goal} />
             <p>
               {next
                 ? `Pärast ostu: ${pointsAfter} punkti. Veel ${next.at - pointsAfter} € ja jõuad järgmise peatusse: ${lowerFirst(next.label)}.`
-                : `Pärast ostu: ${pointsAfter} punkti. Jõuad raja lõppu ja alustad uut ringi.`}
+                : `Pärast ostu: ${pointsAfter} punkti. Jõuad teekonna lõppu ja alustad uut ringi.`}
             </p>
           </div>
         </div>

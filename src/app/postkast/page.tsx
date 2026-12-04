@@ -12,7 +12,7 @@ import { deliverMessagesInSupabase, loadMessages } from "@/lib/supabase-message-
 import { markAllReadAction } from "./actions";
 import "./inbox.css";
 
-export const metadata: Metadata = { title: "Teavitused · Gustavi rada" };
+export const metadata: Metadata = { title: "Teavitused · Gustavi teekond" };
 
 const PATH = "/postkast";
 
@@ -54,7 +54,7 @@ async function InboxContent() {
         )}
       </div>
       {messages.length === 0 ? (
-        <p className="muted">Kirju veel pole. Siia tulevad nimepäeva, sünnipäeva ja Gustavi raja tasude kirjad.</p>
+        <p className="muted">Kirju veel pole. Siia tulevad nimepäeva, sünnipäeva ja Gustavi teekonna tasude kirjad.</p>
       ) : (
         <ul className="message-list">
           {messages.map((message) => (
@@ -75,7 +75,6 @@ async function InboxContent() {
           ))}
         </ul>
       )}
-      <Link className="textlink inbox__manage" href="/konto/uudiskirjad">Halda teavitusi ja e-kirju</Link>
     </div>
   );
 }

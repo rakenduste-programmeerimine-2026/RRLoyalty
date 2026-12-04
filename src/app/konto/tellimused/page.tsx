@@ -45,9 +45,9 @@ async function Orders() {
       <EmptyState
         gustav
         title="Sul pole veel tellimusi"
-        action={<Link className="btn btn--ghost btn--small" href="/konto/gustavi-rada">Vaata Gustavi rada</Link>}
+        action={<Link className="btn btn--ghost btn--small" href="/konto/gustavi-rada">Vaata Gustavi teekonda</Link>}
       >
-        Iga ost – e-poes, äpis, kauplustes või Literaadis – toob 1 punkti euro kohta Gustavi rajale.
+        Iga ost – e-poes, äpis, kauplustes või Literaadis – toob 1 punkti euro kohta Gustavi teekonnale.
       </EmptyState>
     );
   }

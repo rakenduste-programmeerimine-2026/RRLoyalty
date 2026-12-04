@@ -13,6 +13,23 @@ const PATHS = {
   mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></>,
   gift: <><rect x="3" y="8" width="18" height="13" rx="1" /><path d="M3 12h18M12 8v13M12 8c-2-4-6-4-6-1s6 1 6 1zM12 8c2-4 6-4 6-1s-6 1-6 1z" /></>,
   check: <path d="M5 12l5 5 9-10" />,
+  // From the client's final prototype: the breadcrumb and the account menu.
+  home: <><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /><path d="M9 22V12h6v10" /></>,
+  paw: (
+    <>
+      <circle cx="7" cy="10" r="2" /><circle cx="11" cy="6" r="2" /><circle cx="16" cy="7" r="2" /><circle cx="19" cy="12" r="2" />
+      <path d="M8.5 16.5c0-2.5 2-4.5 4.5-4.5s4 2 4 4-1.5 3.5-3.5 3.5c-1 0-1.5-.5-2.5-.5s-1.5.5-2 .5c-.9 0-.5-1.5-.5-3Z" />
+    </>
+  ),
+  books: <><path d="M4 20V4" /><path d="M8 20V6" /><path d="M12 20V8l3-1 4 13" /><path d="M2 21h20" /></>,
+  heart: <path d="M19 14c1.5-1.5 3-3.3 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z" />,
+  basket: (
+    <>
+      <path d="m5 11 4-7" /><path d="m19 11-4-7" /><path d="M2 11h20" />
+      <path d="m3.5 11 1.6 8.4A2 2 0 0 0 7 21h10a2 2 0 0 0 2-1.6l1.6-8.4" /><path d="M9 15v2" /><path d="M15 15v2" />
+    </>
+  ),
+  phone: <><rect x="5" y="2" width="14" height="20" rx="2" /><path d="M12 18h.01" /></>,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

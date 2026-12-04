@@ -12,13 +12,13 @@ const GENERIC = "Sinu 5 € läheb valitud annetuskohale.";
 export default function Donation({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Screen
-      title="Gustavi rada"
+      title="Gustavi teekond"
       backTo="/konto/gustavi-rada"
       variant="card"
       centered
       footer={
         <>
-          <Link className="btn btn--ghost" href="/konto/gustavi-rada">Tagasi rajale</Link>
+          <Link className="btn btn--ghost" href="/konto/gustavi-rada">Tagasi teekonnale</Link>
           {/* Simulated in the prototype: it only shows the message (docs/program-rules.md). */}
           <NotWiredButton message="Link kopeeritud">Jaga sõpradega</NotWiredButton>
         </>

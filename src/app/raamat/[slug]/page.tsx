@@ -69,7 +69,7 @@ async function BookDetails({ params }: { params: Params }) {
             <p className="price book__price"><strong>{formatEur(book.price)}</strong></p>
           )}
           <p className="note">
-            <b>+{pointsForPurchase(book.discounted)} punkti</b> Gustavi rajale
+            <b>+{pointsForPurchase(book.discounted)} punkti</b> Gustavi teekonnale
           </p>
           <div className="screen__foot">
             <AddToCartButton slug={book.slug} price={formatEur(book.discounted)} />

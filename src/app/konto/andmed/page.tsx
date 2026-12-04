@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { AccountShell } from "@/components/AccountShell";
 import { EmptyState, LoadError } from "@/components/EmptyState";
+import { LogoutButton } from "@/components/LogoutButton";
 import { getMember } from "@/lib/auth";
 import { getNow } from "@/lib/demo-now";
 import { formatDayEt, todayInEstonia } from "@/lib/namesakes";
@@ -11,17 +12,21 @@ import { loadProfile, type Profile } from "@/lib/supabase-profile";
 import { ProfileForm } from "./ProfileForm";
 import "./profile.css";
 
-export const metadata: Metadata = { title: "Minu andmed · Minu konto" };
+export const metadata: Metadata = { title: "Andmed · Minu konto" };
 
 const PATH = "/konto/andmed";
 
 export default function ProfilePage() {
   return (
-    <AccountShell current="Minu andmed">
-      <h1>Minu andmed</h1>
+    <AccountShell current="Andmed">
+      <h1>Andmed</h1>
       <Suspense fallback={<p className="muted" role="status">Laen andmeid…</p>}>
         <ProfileContent />
       </Suspense>
+      {/* "Logi välja" lives here, where the name at the top right leads (#95). */}
+      <div className="profile-logout">
+        <LogoutButton />
+      </div>
     </AccountShell>
   );
 }

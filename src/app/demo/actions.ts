@@ -112,7 +112,7 @@ export async function triggerBirthday(): Promise<DemoState> {
   try {
     const profile = await loadProfile();
     if (!profile) return failed("Sinu kontol pole kliendiklubi andmeid.");
-    if (!profile.birthday) return failed("Sünnipäev puudub. Lisa see lehel Minu andmed.");
+    if (!profile.birthday) return failed("Sünnipäev puudub. Lisa see lehel Andmed.");
 
     const now = await getNow();
     const day = nextBirthday(profile.birthday, todayInEstonia(now));

@@ -4,10 +4,10 @@ import { useId, useRef } from "react";
 import { signOut } from "@/app/logi-sisse/actions";
 import "./LogoutButton.css";
 
-/** "Logi välja" under the account menu. It asks first, as in the prototype. */
+/** "Logi välja" on the Andmed page and in the phone menu drawer. It asks first, as in the prototype. */
 export function LogoutButton() {
   const dialog = useRef<HTMLDialogElement>(null);
-  // The button is on the page twice on a phone (menu and drawer), so the id must differ.
+  // The button can be on the page twice on a phone (Andmed and the drawer), so the id must differ.
   const titleId = useId();
 
   return (

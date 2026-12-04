@@ -64,7 +64,6 @@ The agreed rules for the prototype. When the code or an issue disagrees with thi
   - It keeps a demo date per browser, and every page uses it as "today". It only moves ahead, until "Tagasi tänasesse" returns it to the real date.
   - Triggering a name day or birthday moves the demo date to the member's next one. On the birthday the card is given as usual, once a year.
 - "Lisa walletisse" on the gift card and the club card, and "Jaga sõpradega" on the donation screen. They only show a message ("Kinkekaart lisatud walletisse", "Kaart lisatud walletisse", "Link kopeeritud"); nothing is added to a wallet or shared.
-- Email preferences ("Uudiskirjad"). "Salvesta eelistused" only shows a confirmation; nothing is stored, since no emails are sent.
 
 ## Demo
 

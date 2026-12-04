@@ -10,7 +10,7 @@ import { getMember } from "@/lib/auth";
 import { getNow } from "@/lib/demo-now";
 import { HOT_DRINK_STOP } from "@/lib/perks";
 import { qrSvg } from "@/lib/qr";
-import { nextStop, STOPS } from "@/lib/rail";
+import { nextStop, RAIL_END, STOPS } from "@/lib/rail";
 import { formatDate, formatDayMonth, historyLabel, type RailView } from "@/lib/rail-account";
 import { loadRailFromSupabase } from "@/lib/supabase-rail-store";
 import { StopDetail } from "./StopDetail";
@@ -66,8 +66,8 @@ async function RailContent() {
     <>
       <Stats view={view} />
       <Rail points={view.lapPoints} />
-      <StopDetail stopAt={stopAt} points={view.lapPoints} perk={perk} qrSvg={qr} />
       <div className="rail-panels">
+        <StopDetail stopAt={stopAt} points={view.lapPoints} perk={perk} qrSvg={qr} />
         <section className="history" aria-labelledby="history-title">
           <div className="history__head">
             <h2 id="history-title">Viimased punktid</h2>
@@ -87,16 +87,35 @@ async function RailContent() {
             </ul>
           )}
         </section>
-        <section className="how" aria-labelledby="how-title">
-          <h2 id="how-title">Kuidas Gustavi teekond töötab?</h2>
-          <p>
-            Kogud punkte iga ostuga (1 € = 1 punkt). Igal peatusel avaneb hüve, mille kohta saad ka kirja oma
-            postkasti. Kui sa 3 päeva jooksul tasu ei vali, saad automaatselt kinkekaardi. Punktid kehtivad 6 kuud
-            viimasest ostust.
-          </p>
-        </section>
       </div>
+      <AllStops />
     </>
+  );
+}
+
+/** "Kõik peatused": every stop's perk and how long it lasts, from the stop texts in rail.ts. */
+function AllStops() {
+  return (
+    <section className="all-stops" aria-labelledby="all-stops-title">
+      <h2 id="all-stops-title">Kõik peatused</h2>
+      <div className="table-box">
+        <table>
+          <thead>
+            <tr><th scope="col">Punktid</th><th scope="col">Hüve</th><th scope="col">Kehtivus</th></tr>
+          </thead>
+          <tbody>
+            {STOPS.map((stop) => (
+              <tr key={stop.at}>
+                <td>{stop.at}</td>
+                <th scope="row">{stop.title}</th>
+                <td>{stop.valid}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="muted small">Pärast {RAIL_END} punkti algab uus ring. 1 € = 1 punkt kõigis kanalites.</p>
+    </section>
   );
 }
 

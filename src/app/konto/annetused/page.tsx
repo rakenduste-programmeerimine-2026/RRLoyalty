@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { AccountShell } from "@/components/AccountShell";
 import { EmptyState, LoadError } from "@/components/EmptyState";
+import { GiftCardTabs } from "@/components/GiftCardTabs";
 import { RewardRow } from "@/components/RewardRow";
 import { getMember } from "@/lib/auth";
 import { donationsView, type DonationRow } from "@/lib/donations";
@@ -18,8 +19,10 @@ const PATH = "/konto/annetused";
 
 export default function DonationsPage() {
   return (
-    <AccountShell current="Annetused">
+    // Annetused is a tab of Kinkekaardid, so the menu marks Kinkekaardid (#95).
+    <AccountShell current="Kinkekaardid" title="Annetused">
       <h1>Annetused</h1>
+      <GiftCardTabs current="Annetused" />
       <Suspense fallback={<p className="muted" role="status">Laen annetusi…</p>}>
         <Donations />
       </Suspense>
@@ -46,9 +49,9 @@ async function Donations() {
       <EmptyState
         gustav
         title="Sa pole veel annetanud"
-        action={<Link className="btn btn--ghost btn--small" href="/konto/gustavi-rada">Vaata Gustavi rada</Link>}
+        action={<Link className="btn btn--ghost btn--small" href="/konto/gustavi-rada">Vaata Gustavi teekonda</Link>}
       >
-        Gustavi raja 100, 200, 300 ja 400 punkti peatuses saad kinkekaardi asemel annetada 5 € ühele kolmest annetuskohast.
+        Gustavi teekonna 100, 200, 300 ja 400 punkti peatuses saad kinkekaardi asemel annetada 5 € ühele kolmest annetuskohast.
       </EmptyState>
     );
   }

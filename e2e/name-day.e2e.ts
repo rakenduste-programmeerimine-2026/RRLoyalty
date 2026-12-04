@@ -31,7 +31,7 @@ test("a member buys a namesake book on their name day and earns the points", asy
 
   await expect(page.getByRole("heading", { name: "Aitäh, Mari!" })).toBeVisible();
   await expect(page.getByText(/Tellimus RR-[0-9A-F]{8} on vormistatud/).filter({ visible: true })).toBeVisible();
-  await expect(page.getByText("+18 punkti Gustavi rajale").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("+18 punkti Gustavi teekonnale").filter({ visible: true })).toBeVisible();
 
   // The purchase is recorded: the rail moves on by 18, and the order is listed.
   expect(await lapPoints(page)).toBe((before + 18) % 400);

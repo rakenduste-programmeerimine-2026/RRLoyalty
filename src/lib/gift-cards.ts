@@ -61,7 +61,7 @@ export function giftCardsView(cards: GiftCardRow[], birthdays: BirthdayCardRow[]
   const views = cards.map((card) => ({
     id: card.id,
     title: `${euros(card.amount)} kinkekaart`,
-    source: card.stopAt ? `Gustavi rada · ${card.stopAt} p` : "Kinkekaart",
+    source: card.stopAt ? `Gustavi teekond · ${card.stopAt} p` : "Kinkekaart",
     code: card.code,
     minPurchase: card.minPurchase,
     validUntil: card.validUntil,

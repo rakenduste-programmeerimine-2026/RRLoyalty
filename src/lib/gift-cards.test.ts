@@ -32,8 +32,8 @@ describe("giftCardsView", () => {
       now,
     );
     expect(view.active.map((c) => [c.id, c.title, c.source])).toEqual([
-      [2, "5 € kinkekaart", "Gustavi rada · 100 p"],
-      [1, "5 € kinkekaart", "Gustavi rada · 200 p"],
+      [2, "5 € kinkekaart", "Gustavi teekond · 100 p"],
+      [1, "5 € kinkekaart", "Gustavi teekond · 200 p"],
     ]);
     expect(view.past).toEqual([]);
   });

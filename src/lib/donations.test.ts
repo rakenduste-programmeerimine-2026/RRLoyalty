@@ -19,9 +19,9 @@ describe("donationsView", () => {
     ]);
     expect(view.total).toBe(12.5);
     expect(view.items.map((item) => [item.id, item.source])).toEqual([
-      [2, "Gustavi rada 200 p"],
-      [3, "Gustavi rada"],
-      [1, "Gustavi rada 100 p"],
+      [2, "Gustavi teekond 200 p"],
+      [3, "Gustavi teekond"],
+      [1, "Gustavi teekond 100 p"],
     ]);
   });
 

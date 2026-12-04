@@ -84,7 +84,7 @@ export function birthdayMessage(firstName: string, perk: Pick<MessagePerk, "birt
   return {
     kind: "birthday",
     title: `Palju õnne sünnipäevaks, ${firstName}!`,
-    body: "Kingituseks saad 5 € sünnipäevakaardi. Koodi leiad Gustavi rajalt.",
+    body: "Kingituseks saad 5 € sünnipäevakaardi. Koodi leiad Gustavi teekonnalt.",
     link: BIRTHDAY_LINK,
     eventKey: `birthday:${perk.birthdayYear}`,
     createdAt: perk.openedAt,

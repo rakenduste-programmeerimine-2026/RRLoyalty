@@ -66,7 +66,7 @@ async function Card() {
           </div>
           <QrCode svg={qr} code={card.cardNumber} size="small" />
         </div>
-        <div className="club-card__points"><span>Gustavi rada</span><b>{card.lapPoints} p</b></div>
+        <div className="club-card__points"><span>Gustavi teekond</span><b>{card.lapPoints} p</b></div>
       </section>
       <div className="club-card-side">
         <p className="muted small">

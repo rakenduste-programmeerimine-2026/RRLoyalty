@@ -77,8 +77,7 @@ async function MessageContent({ kind, path, searchParams, pose, sceneLabel, note
       <p className="mail-text">{message.body}</p>
       {note}
       <p className="mail-foot">
-        Said selle kirja, sest oled Rahva Raamatu kliendiklubi liige.{" "}
-        <Link href="/konto/uudiskirjad">Halda e-kirju</Link>
+        Said selle kirja, sest oled Rahva Raamatu kliendiklubi liige.
       </p>
     </Screen>
   );

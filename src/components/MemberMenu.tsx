@@ -35,7 +35,7 @@ export function MemberMenu({ name, unread = 0 }: { name: string; unread?: number
       {open && (
         <ul className="member-menu__list">
           <li><Link href="/konto" onClick={() => setOpen(false)}>Minu konto</Link></li>
-          <li><Link href="/konto/gustavi-rada" onClick={() => setOpen(false)}>Gustavi rada</Link></li>
+          <li><Link href="/konto/gustavi-rada" onClick={() => setOpen(false)}>Gustavi teekond</Link></li>
           <li><Link href="/postkast" onClick={() => setOpen(false)}>{unread > 0 ? `Postkast (${unread})` : "Postkast"}</Link></li>
           <li>
             <button

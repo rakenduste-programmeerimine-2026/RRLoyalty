@@ -5,7 +5,7 @@ import { safeNextPath } from "@/lib/auth-redirect";
 import { SignInForm } from "./SignInForm";
 import "./sign-in.css";
 
-export const metadata: Metadata = { title: "Logi sisse · Gustavi rada" };
+export const metadata: Metadata = { title: "Logi sisse · Gustavi teekond" };
 
 type SearchParams = Promise<{ next?: string | string[]; valja?: string | string[] }>;
 
@@ -17,8 +17,8 @@ async function Form({ searchParams }: { searchParams: SearchParams }) {
     <>
       <p className="muted small" role={valja ? "status" : undefined}>
         {valja
-          ? "Logisid välja. Logi uuesti sisse, et näha oma Gustavi rada."
-          : "Logi sisse, et näha oma punkte ja hüvesid Gustavi rajal."}
+          ? "Logisid välja. Logi uuesti sisse, et näha oma Gustavi teekonda."
+          : "Logi sisse, et näha oma punkte ja hüvesid Gustavi teekonnal."}
       </p>
       <SignInForm next={safeNextPath(Array.isArray(next) ? next[0] : next)} />
     </>

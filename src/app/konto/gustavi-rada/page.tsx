@@ -16,14 +16,14 @@ import { loadRailFromSupabase } from "@/lib/supabase-rail-store";
 import { PerkDialog } from "./PerkDialog";
 import "./rail-page.css";
 
-export const metadata: Metadata = { title: "Gustavi rada · Minu konto" };
+export const metadata: Metadata = { title: "Gustavi teekond · Minu konto" };
 
 const PATH = "/konto/gustavi-rada";
 const HISTORY_ROWS = 5;
 
 export default function GustavRailPage() {
   return (
-    <AccountShell current="Gustavi rada">
+    <AccountShell current="Gustavi teekond">
       <Suspense fallback={null}>
         <NewMessage />
       </Suspense>

@@ -15,7 +15,7 @@ const literata = Literata({
 });
 
 export const metadata: Metadata = {
-  title: "Gustavi rada",
+  title: "Gustavi teekond",
   description: "Rahva Raamatu püsikliendiprogramm",
 };
 

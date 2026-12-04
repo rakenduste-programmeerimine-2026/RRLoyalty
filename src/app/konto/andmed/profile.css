@@ -1,7 +1,8 @@
-/* Minu andmed */
+/* Andmed */
 .profile-form { display: flex; flex-direction: column; gap: 20px; max-width: 720px; }
 .profile-form__fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px 20px; }
 .profile-form__save { max-width: 240px; }
+.profile-logout { max-width: 720px; }
 .profile-facts {
   display: flex;
   flex-wrap: wrap;

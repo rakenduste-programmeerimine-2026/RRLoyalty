@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { AccountShell } from "@/components/AccountShell";
 import { EmptyState, LoadError } from "@/components/EmptyState";
+import { GiftCardTabs } from "@/components/GiftCardTabs";
 import { RewardRow } from "@/components/RewardRow";
 import { getMember } from "@/lib/auth";
 import { getNow } from "@/lib/demo-now";
@@ -23,6 +24,7 @@ export default function GiftCardsPage() {
   return (
     <AccountShell current="Kinkekaardid">
       <h1>Kinkekaardid</h1>
+      <GiftCardTabs current="Kinkekaardid" />
       <Suspense fallback={<p className="muted" role="status">Laen kinkekaarte…</p>}>
         <GiftCards />
       </Suspense>
@@ -79,9 +81,9 @@ async function GiftCards() {
         <EmptyState
           gustav
           title="Sul pole veel kinkekaarte"
-          action={<Link className="btn btn--ghost btn--small" href="/konto/gustavi-rada">Vaata Gustavi rada</Link>}
+          action={<Link className="btn btn--ghost btn--small" href="/konto/gustavi-rada">Vaata Gustavi teekonda</Link>}
         >
-          Gustavi rajal saad 100 punkti peatuses valida 5 € kinkekaardi. Sul on {data.lapPoints} punkti.
+          Gustavi teekonnal saad 100 punkti peatuses valida 5 € kinkekaardi. Sul on {data.lapPoints} punkti.
         </EmptyState>
       )}
 

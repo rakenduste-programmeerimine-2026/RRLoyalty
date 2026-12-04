@@ -74,7 +74,7 @@ export type RailView = {
   history: HistoryRow[];
 };
 
-const STOP_LABELS = new Map(STOPS.map((stop) => [stop.at, stop.label]));
+const STOP_TITLES = new Map(STOPS.map((stop) => [stop.at, stop.title]));
 const PRIZE_STOPS = new Set(STOPS.filter((stop) => stop.type === "prize_choice").map((stop) => stop.at));
 
 function perkTitle(perk: PerkRow): string {
@@ -84,7 +84,7 @@ function perkTitle(perk: PerkRow): string {
     if (perk.choice === "gift_card") return "5 € kinkekaart";
   }
   if (perk.stopAt === 50 && perk.choice === "app_week") return "Nädal tasuta äpis";
-  return (perk.stopAt !== null && STOP_LABELS.get(perk.stopAt)) || "Hüve";
+  return (perk.stopAt !== null && STOP_TITLES.get(perk.stopAt)) || "Hüve";
 }
 
 export function railView(points: PointsRow | null, perks: PerkRow[], history: HistoryRow[], now: Date): RailView {

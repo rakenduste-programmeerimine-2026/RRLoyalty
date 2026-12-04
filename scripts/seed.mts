@@ -1,8 +1,8 @@
 // Seed data for the demo (issue #7). Run with: npm run seed
 //
 // Seeds the database that .env.local points to (local or hosted), using the
-// secret key. Safe to run again: rows are updated or skipped, never duplicated,
-// and nothing is deleted. The demo password comes from DEMO_PASSWORD in
+// secret key. Safe to run again: rows are updated or skipped, never duplicated.
+// The only deletion is the seeded names' old name days, replaced each run. The demo password comes from DEMO_PASSWORD in
 // .env.local, so it never enters the repo.
 
 import { createClient } from "@supabase/supabase-js";
@@ -42,8 +42,30 @@ function must<T>(result: SupabaseResult<T>, what: string): T {
 
 const settings = [{ key: "donation_school", value: "Näidiskooli" }];
 
-// 19 November, the presentation day: the discount applies on the name day only (#53).
-const nameDays = [{ name: "Mari", month: 11, day: 19 }];
+// The demo's dates follow the day the seed runs (#103), so the name-day story
+// keeps working: fixed dates broke it once the name day had passed, because
+// the next one was a year away and Mari's points had expired by then.
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** 10:00 UTC (noon in Tallinn) on the day `days` from the day the seed runs; negative is before. */
+function dayFromToday(days: number): Date {
+  const date = new Date(Date.now() + days * DAY_MS);
+  date.setUTCHours(10, 0, 0, 0);
+  return date;
+}
+
+/** Order numbers like RR-2026-0815, from the purchase's date. */
+function orderNumber(date: Date): string {
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  return `RR-${date.getUTCFullYear()}-${month}${day}`;
+}
+
+// A week after the seed runs: the discount applies on the name day only (#53),
+// and "Käivita nimepäev" on /demo moves the demo date there. Not a real
+// calendar date; #55 replaces it with the real calendar.
+const nameDay = dayFromToday(7);
+const nameDays = [{ name: "Mari", month: nameDay.getUTCMonth() + 1, day: nameDay.getUTCDate() }];
 
 const authors = [
   { first_name: "Mari", last_name: "Näidis" },
@@ -66,35 +88,16 @@ const demoMember = {
 };
 
 // 11 + 14 + 9 = 34 points, so the €18 name-day purchase takes Mari to 52.
+// The last one is 48 days before the name day, well inside the 6 months
+// before points expire.
 const purchases = [
-  {
-    external_ref: "seed-demo-1",
-    order_number: "RR-2026-0815",
-    channel: "store",
-    location: "Viru Keskus",
-    amount_paid: 11,
-    status: "in_store",
-    purchased_at: "2026-08-15T12:00:00+03:00",
-  },
-  {
-    external_ref: "seed-demo-2",
-    order_number: "RR-2026-0828",
-    channel: "app",
-    location: null,
-    amount_paid: 14,
-    status: "delivered",
-    purchased_at: "2026-08-28T12:00:00+03:00",
-  },
-  {
-    external_ref: "seed-demo-3",
-    order_number: "RR-2026-0903",
-    channel: "literaat",
-    location: "Telliskivi",
-    amount_paid: 9,
-    status: "in_store",
-    purchased_at: "2026-09-03T12:00:00+03:00",
-  },
-];
+  { external_ref: "seed-demo-1", daysAgo: 60, channel: "store", location: "Viru Keskus", amount_paid: 11, status: "in_store" },
+  { external_ref: "seed-demo-2", daysAgo: 47, channel: "app", location: null, amount_paid: 14, status: "delivered" },
+  { external_ref: "seed-demo-3", daysAgo: 41, channel: "literaat", location: "Telliskivi", amount_paid: 9, status: "in_store" },
+].map(({ daysAgo, ...purchase }) => {
+  const at = dayFromToday(-daysAgo);
+  return { ...purchase, order_number: orderNumber(at), purchased_at: at.toISOString() };
+});
 
 // ---------------------------------------------------------------------------
 
@@ -104,6 +107,13 @@ async function seedReferenceData() {
   const stops = STOPS.map((stop) => ({ at: stop.at, reward: stop.label, type: stop.type }));
   ok(await db.from("rail_stops").upsert(stops, { onConflict: "at" }), "save rail stops");
 
+  // Replace the seeded names' name days, so each run leaves exactly one per
+  // name rather than adding another date. #55 must change this once the real
+  // calendar is imported, or it would delete real name days.
+  ok(
+    await db.from("name_days").delete().in("name", nameDays.map((nameDay) => nameDay.name)),
+    "remove the old seeded name days",
+  );
   ok(
     await db.from("name_days").upsert(nameDays, { onConflict: "name,month,day", ignoreDuplicates: true }),
     "save name days",

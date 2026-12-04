@@ -4,16 +4,13 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { AccountShell } from "@/components/AccountShell";
 import { LoadError } from "@/components/EmptyState";
-import { Icon } from "@/components/Icon";
+import { Gustav } from "@/components/Gustav";
 import { Rail } from "@/components/Rail";
-import { RewardRow } from "@/components/RewardRow";
 import { getMember } from "@/lib/auth";
 import { getNow } from "@/lib/demo-now";
-import { messageScreen, type Message } from "@/lib/messages";
-import { formatDate, formatDayMonth, historyLabel, type PerkView, type RailView } from "@/lib/rail-account";
-import { loadMessages } from "@/lib/supabase-message-store";
+import { nextStop } from "@/lib/rail";
+import { formatDate, formatDayMonth, historyLabel, type RailView } from "@/lib/rail-account";
 import { loadRailFromSupabase } from "@/lib/supabase-rail-store";
-import { PerkDialog } from "./PerkDialog";
 import "./rail-page.css";
 
 export const metadata: Metadata = { title: "Gustavi teekond · Minu konto" };
@@ -24,45 +21,22 @@ const HISTORY_ROWS = 5;
 export default function GustavRailPage() {
   return (
     <AccountShell current="Gustavi teekond">
-      <Suspense fallback={null}>
-        <NewMessage />
-      </Suspense>
-      <div>
-        <h1>Gustavi rada</h1>
-        <p className="lede">
-          Iga 1 € = 1 punkt – kauplustes, e-poes, Literaadis ja äpis. Peatusel avaneb hüve.
-        </p>
-      </div>
+      <section className="hero">
+        <div className="hero__text">
+          <p className="kicker">Püsikliendiprogramm</p>
+          <h1>Gustavi teekond</h1>
+          <p className="lead">
+            Iga 1 € toob ühe punkti – kauplustes, e-poes, Literaadis ja äpis. Iga 50 punkti järel ootab Gustav sind
+            teekonnal väikese üllatusega.
+          </p>
+        </div>
+        {/* Placeholder until gustav-kingid.svg lands with #93. */}
+        <Gustav pose="reaching" alt="Gustav istub ja sirutab käpa üles" className="hero__img" />
+      </section>
       <Suspense fallback={<p className="muted" role="status">Laen sinu punkte…</p>}>
         <RailContent />
       </Suspense>
     </AccountShell>
-  );
-}
-
-/** The newest unread Postkast message, as a banner above the page. */
-async function NewMessage() {
-  await connection();
-  const member = await getMember(PATH);
-
-  let unread: Message | undefined;
-  try {
-    unread = (await loadMessages(member.id)).find((message) => message.readAt === null);
-  } catch (error) {
-    // The banner is a shortcut: the bell in the header still leads to the messages.
-    console.error("Could not load the newest message for the rail page", error);
-  }
-  if (!unread) return null;
-
-  return (
-    <Link className="mail-banner" href={messageScreen(unread)}>
-      <Icon name="mail" />
-      <span className="mail-banner__text">
-        <small>Uus kiri · {formatDate(unread.createdAt)}</small>
-        <b>{unread.title}</b>
-      </span>
-      <span className="mail-banner__open">Ava kiri ›</span>
-    </Link>
   );
 }
 
@@ -75,28 +49,14 @@ async function RailContent() {
   try {
     view = await loadRailFromSupabase(member.id, HISTORY_ROWS, await getNow());
   } catch (error) {
-    console.error("Could not load the Gustavi rada page", error);
+    console.error("Could not load the Gustavi teekond page", error);
     return <LoadError what="Sinu punkte" retry={PATH} />;
   }
 
   return (
     <>
-      {view.perks.length > 0 && (
-        <section className="perk-rows" aria-label="Avatud hüved">
-          {view.perks.map((perk) => (
-            <PerkRow key={perk.id} perk={perk} />
-          ))}
-        </section>
-      )}
+      <Stats view={view} />
       <Rail points={view.lapPoints} />
-      <div className="stats">
-        <div className="stat">
-          <b>{view.lapPoints} p</b>
-          <span>{view.lapsCompleted > 0 ? `kogutud ${view.lapsCompleted + 1}. ringil` : "kogutud"}</span>
-        </div>
-        <div className="stat"><b>{view.perks.length}</b><span>avamata hüve</span></div>
-        <ValidUntil view={view} />
-      </div>
       <div className="rail-panels">
         <section className="history" aria-labelledby="history-title">
           <div className="history__head">
@@ -104,7 +64,7 @@ async function RailContent() {
             <Link className="textlink" href="/konto/tellimused">Vaata kõiki</Link>
           </div>
           {view.history.length === 0 ? (
-            <p className="muted small">Sul pole veel punkte. Esimene ost viib Gustavi rajale.</p>
+            <p className="muted small">Sul pole veel punkte. Esimene ost viib Gustavi teekonnale.</p>
           ) : (
             <ul>
               {view.history.map((row, index) => (
@@ -118,7 +78,7 @@ async function RailContent() {
           )}
         </section>
         <section className="how" aria-labelledby="how-title">
-          <h2 id="how-title">Kuidas Gustavi rada töötab?</h2>
+          <h2 id="how-title">Kuidas Gustavi teekond töötab?</h2>
           <p>
             Kogud punkte iga ostuga (1 € = 1 punkt). Igal peatusel avaneb hüve, mille kohta saad ka kirja oma
             postkasti. Kui sa 3 päeva jooksul tasu ei vali, saad automaatselt kinkekaardi. Punktid kehtivad 6 kuud
@@ -130,55 +90,43 @@ async function RailContent() {
   );
 }
 
-function ValidUntil({ view }: { view: RailView }) {
-  if (view.validUntil === null) {
-    return <div className="stat"><b>6 kuud</b><span>punktid kehtivad viimasest ostust</span></div>;
-  }
-  if (view.expired) {
-    return <div className="stat"><b>{formatDate(view.validUntil)}</b><span>punktid aegusid</span></div>;
-  }
-  return <div className="stat"><b>{formatDate(view.validUntil)}</b><span>punktid kehtivad kuni</span></div>;
+/** The four cards under the hero. */
+function Stats({ view }: { view: RailView }) {
+  const next = nextStop(view.lapPoints);
+  return (
+    <section className="stats" aria-label="Kokkuvõte">
+      <div className="stat stat--dark">
+        <b>{view.lapPoints}</b>
+        <span>punkti sel ringil</span>
+      </div>
+      <div className="stat">
+        {next ? (
+          <>
+            <b>{next.at - view.lapPoints} p</b>
+            <span>järgmise peatuseni ({next.at} p)</span>
+          </>
+        ) : (
+          <>
+            <b className="stat__sm">Ring on läbitud</b>
+            <span>vali oma tasu</span>
+          </>
+        )}
+      </div>
+      <div className="stat">
+        <b>{view.perks.length}</b>
+        <span>avatud hüve</span>
+      </div>
+      <ValidUntil view={view} />
+    </section>
+  );
 }
 
-/** One open perk above the rail, with the action that fits it. */
-function PerkRow({ perk }: { perk: PerkView }) {
-  if (perk.choosing && perk.chooseBy) {
-    return (
-      <RewardRow
-        strong
-        title={perk.title}
-        detail={`Vali kuni ${formatDate(perk.chooseBy)} · muidu saad 5 € kinkekaardi`}
-        action={<Link className="pill-btn" href={`${PATH}/tasu`}>Vali tasu</Link>}
-      />
-    );
+function ValidUntil({ view }: { view: RailView }) {
+  if (view.validUntil === null) {
+    return <div className="stat"><b className="stat__sm">6 kuud</b><span>punktid kehtivad viimasest ostust</span></div>;
   }
-
-  const validUntil = formatDate(perk.expiresAt);
-  const detail = `${perk.stopAt ? `${perk.stopAt} p hüve` : "Avatud hüve"} · kehtib kuni ${validUntil}`;
-
-  if (perk.choice === "gift_card") {
-    return (
-      <RewardRow
-        title={perk.title}
-        detail={detail}
-        action={<Link className="pill-btn" href="/konto/kinkekaardid">Ava</Link>}
-      />
-    );
+  if (view.expired) {
+    return <div className="stat"><b className="stat__sm">{formatDate(view.validUntil)}</b><span>punktid aegusid</span></div>;
   }
-
-  return (
-    <RewardRow
-      title={perk.title}
-      detail={detail}
-      action={
-        <PerkDialog
-          perkId={perk.id}
-          stopAt={perk.stopAt}
-          title={perk.title}
-          validUntil={validUntil}
-          code={perk.code}
-        />
-      }
-    />
-  );
+  return <div className="stat"><b className="stat__sm">{formatDate(view.validUntil)}</b><span>punktid kehtivad kuni</span></div>;
 }

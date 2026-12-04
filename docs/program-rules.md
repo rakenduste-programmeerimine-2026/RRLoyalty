@@ -14,15 +14,16 @@ The agreed rules for the prototype. When the code or an issue disagrees with thi
 
 | Stop | Reward | Type |
 | --- | --- | --- |
-| 50 | Tasuta kuum jook, or a week free in the app | Direct perk |
-| 100 | 5 € kinkekaart või annetus | Prize choice |
-| 150 | Äpp 5 € (uutele) | Code only, once per member |
-| 200 | 5 € kinkekaart või annetus | Prize choice |
-| 250 | Topelt-punktid | Direct perk |
-| 300 | 5 € kinkekaart või annetus | Prize choice |
-| 350 | Tasuta pakiautomaat 15 €+ | Direct perk |
-| 400 | 5 € kinkekaart või annetus | Prize choice |
+| 50 | Tasuta kuum jook, shown as a QR code at the till | Direct perk |
+| 100 | 5 € kinkekaart või 5 € annetus | Prize choice |
+| 150 | Rahva Raamatu äpp: 1 kuu 5 € eest | Code only, once per member |
+| 200 | 5 € kinkekaart või 5 € annetus | Prize choice |
+| 250 | Topeltpunktide päev | Direct perk, activated by the member |
+| 300 | 5 € kinkekaart või 5 € annetus | Prize choice |
+| 350 | Tasuta kohaletoimetamine pakiautomaati, on an e-shop order from 15 € | Direct perk |
+| 400 | 5 € kinkekaart või 5 € annetus | Prize choice |
 
+- The stops follow the client's final prototype (2026-12-04). The texts the member sees for each stop are in `src/lib/rail.ts`.
 - If a purchase passes several stops, every stop passed opens its perk.
 - Reaching 400 opens that stop's prize and starts the next lap. Extra points carry over: 390 + 25 gives 15.
 - Laps repeat the same stops and earn the perks again, except the one-time 150 stop.
@@ -31,10 +32,12 @@ The agreed rules for the prototype. When the code or an issue disagrees with thi
 
 ## Perks
 
-- Perks last 60 days.
+- Perks last 60 days, with two exceptions from the client's final prototype:
+  - The 150 app month lasts 30 days.
+  - The 250 double-points day must be activated within 30 days. It then lasts 24 h, and every euro paid in that time earns 2 points.
 - Prize choice: the member has 3 days to choose a 5 € gift card or a donation. With no choice, they get the gift card automatically.
 - Gift cards are shown with a QR code, and the wireframe condition is a purchase from 20 €.
-- Donations go to one school, stored as a setting.
+- A donation goes to one of 3 donation places that the member picks. They are placeholders (`[ANNETUSKOHT 1–3]`) until the client names them.
 - App perks and the birthday card are shown as a code only. Nothing happens in a real app.
 - The demo-only "Märgi kasutatuks" button spends a perk. There is no till or staff scanner.
 - Gift cards cannot be applied in our cart.
@@ -71,6 +74,5 @@ The agreed rules for the prototype. When the code or an issue disagrees with thi
 
 ## Open with the client
 
-- What "Äpp 5 € (uutele)" and "nädal tasuta äpis" actually give the member.
-- How long "Topelt-punktid" lasts once it opens.
-- The official logo and any existing Gustav artwork.
+- How long the 350 parcel-machine perk lasts (`[KEHTIVUS]` in the prototype).
+- The names of the 3 donation places.

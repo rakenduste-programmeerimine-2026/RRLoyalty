@@ -82,7 +82,7 @@ describe("railView perks", () => {
 
   it("marks a prize stop as choosing during its 3 days, then shows what it became", () => {
     const open = perk({ stopAt: 100, chooseBy: day("2026-11-12") });
-    expect(railView(points(), [open], [], now).perks[0]).toMatchObject({ choosing: true, title: "5 € kinkekaart või annetus" });
+    expect(railView(points(), [open], [], now).perks[0]).toMatchObject({ choosing: true, title: "5 € kinkekaart või 5 € annetus" });
 
     const late = perk({ stopAt: 100, chooseBy: day("2026-11-10") });
     expect(railView(points(), [late], [], now).perks[0].choosing).toBe(false);

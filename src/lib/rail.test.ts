@@ -17,6 +17,16 @@ describe("nextStop", () => {
   });
 });
 
+describe("STOPS", () => {
+  it("gives every stop all its texts", () => {
+    for (const stop of STOPS) {
+      for (const text of [stop.label, stop.title, stop.description, stop.valid, stop.where, stop.how]) {
+        expect(text.trim(), `stop ${stop.at}`).not.toBe("");
+      }
+    }
+  });
+});
+
 describe("stopState", () => {
   it("opens stops at or below the points", () => {
     expect(stopState(stopAt(50), 50)).toBe("open");

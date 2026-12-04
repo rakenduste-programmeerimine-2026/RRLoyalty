@@ -22,7 +22,7 @@ export type MemberPoints = {
   /** Every point ever earned. Expiry never lowers it. */
   lifetimeTotal: number;
   lastPurchaseAt: Date | null;
-  /** True once the one-time 150 perk ("Äpp 5 € (uutele)") has been given, on any lap. */
+  /** True once the one-time 150 perk ("Rahva Raamatu äpp: 1 kuu 5 € eest") has been given, on any lap. */
   appPerkGiven: boolean;
   perks: PerkToOpen[];
 };

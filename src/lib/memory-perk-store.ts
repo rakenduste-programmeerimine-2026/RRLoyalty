@@ -13,13 +13,13 @@ import {
 } from "./perks";
 
 export type StoredGiftCard = { memberId: string; perkId: number; code: string; validUntil: Date; createdAt: Date };
+/** school: the donation place's name, as in donations.school. */
 export type StoredDonation = { memberId: string; perkId: number; school: string; createdAt: Date };
 
 export class MemoryPerkStore implements PerkStore {
   perks: Perk[] = [];
   giftCards: StoredGiftCard[] = [];
   donations: StoredDonation[] = [];
-  school: string | null = "Näidiskooli";
 
   /** Adds a perk with sensible defaults and returns it. */
   addPerk(perk: Partial<Perk> & Pick<Perk, "memberId" | "openedAt" | "expiresAt">): Perk {
@@ -63,7 +63,7 @@ export class MemoryPerkStore implements PerkStore {
     perk.choice = write.choice;
     if (write.choice === "donation") {
       perk.redeemedAt = write.at;
-      this.donations.push({ memberId, perkId: perk.id, school: write.school!, createdAt: write.at });
+      this.donations.push({ memberId, perkId: perk.id, school: write.place!, createdAt: write.at });
     } else {
       perk.giftCard = { ...write.giftCard! };
       this.giftCards.push({ memberId, perkId: perk.id, ...write.giftCard!, createdAt: write.at });
@@ -74,15 +74,8 @@ export class MemoryPerkStore implements PerkStore {
   async markRedeemed(memberId: string, write: RedeemWrite): Promise<boolean> {
     const perk = this.perks.find((row) => row.id === write.perkId && row.memberId === memberId);
     if (!perk || perk.redeemedAt) return false;
-    if (write.choice !== null && perk.choice !== null) return false;
 
     perk.redeemedAt = write.at;
-    if (write.choice !== null) perk.choice = write.choice;
-    if (write.code !== null) perk.code = write.code;
     return true;
-  }
-
-  async donationSchool(): Promise<string | null> {
-    return this.school;
   }
 }

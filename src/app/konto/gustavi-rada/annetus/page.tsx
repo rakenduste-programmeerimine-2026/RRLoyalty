@@ -3,9 +3,13 @@ import { Suspense } from "react";
 import { GustavScene } from "@/components/Gustav";
 import { NotWiredButton } from "@/components/NotWiredButton";
 import { Screen } from "@/components/Screen";
-import { donationSchool } from "@/lib/settings";
+import { donationPlace } from "@/lib/donations";
 
-export default function Donation() {
+type SearchParams = Promise<{ koht?: string | string[] }>;
+
+const GENERIC = "Sinu 5 € läheb valitud annetuskohale.";
+
+export default function Donation({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Screen
       title="Gustavi rada"
@@ -22,15 +26,18 @@ export default function Donation() {
     >
       <GustavScene pose="sleeping" label="Gustav raamatuvirnal" />
       <h1>Aitäh!</h1>
-      <Suspense fallback={<p>Sinu 5 € läheb kooliraamatukogule.</p>}>
-        <DonationTarget />
+      <Suspense fallback={<p>{GENERIC}</p>}>
+        <DonationTarget searchParams={searchParams} />
       </Suspense>
       <p className="muted small">Annetuste kokkuvõtte saad aasta lõpus e-kirjaga.</p>
     </Screen>
   );
 }
 
-async function DonationTarget() {
-  const school = await donationSchool();
-  return <p>{school ? `Sinu 5 € läheb ${school} raamatukogule.` : "Sinu 5 € läheb kooliraamatukogule."}</p>;
+// ?koht= is the place the member just chose (choosePrizeAction). searchParams
+// is request data, so it is read inside the Suspense boundary.
+async function DonationTarget({ searchParams }: { searchParams: SearchParams }) {
+  const { koht } = await searchParams;
+  const place = donationPlace(Array.isArray(koht) ? koht[0] : koht);
+  return <p>{place ? `Sinu 5 € läheb: ${place.name}.` : GENERIC}</p>;
 }

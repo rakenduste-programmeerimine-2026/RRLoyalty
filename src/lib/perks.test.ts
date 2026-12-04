@@ -4,9 +4,9 @@ import { applyPurchase, expirePoints, type MemberPoints } from "./laps";
 import { MemoryPerkStore } from "./memory-perk-store";
 import {
   appPerkCode,
-  appWeekCode,
   choosePrize,
   giftCardCode,
+  hotDrinkCode,
   openingCode,
   perkKind,
   perkStatus,
@@ -38,21 +38,21 @@ const railPerk = (stopAt: number, extra: Partial<Perk> = {}) =>
     openedAt: opened,
     expiresAt: days(60),
     chooseBy: [100, 200, 300, 400].includes(stopAt) ? days(3) : null,
-    code: stopAt === 150 ? "APP5-TEST" : null,
+    code: stopAt === 150 ? "APP5-TEST" : stopAt === 50 ? "JOOK-TEST" : null,
     ...extra,
   });
 
-const redeem = (perkId: number, now: Date, choice?: "hot_drink" | "app_week") =>
-  redeemPerk(store, { memberId, perkId, now, choice, newCode: () => "APPNADAL-TEST" });
+const redeem = (perkId: number, now: Date) => redeemPerk(store, { memberId, perkId, now });
 
-const choose = (perkId: number, choice: "gift_card" | "donation", now: Date) =>
-  choosePrize(store, { memberId, perkId, choice, now, newCode });
+/** A donation goes to place "1" unless the test says otherwise. */
+const choose = (perkId: number, choice: "gift_card" | "donation", now: Date, placeId: unknown = "1") =>
+  choosePrize(store, { memberId, perkId, choice, placeId, now, newCode });
 
 const settle = (now: Date) => settleUnclaimedPrizes(store, { memberId, now, newCode });
 
 describe("perkKind", () => {
   it.each([
-    [50, "drink_or_app"],
+    [50, "code"],
     [100, "prize"],
     [150, "code"],
     [200, "prize"],
@@ -73,12 +73,13 @@ describe("codes", () => {
   it("formats gift card and app codes", () => {
     expect(giftCardCode(new Uint8Array([0, 1, 30, 31]))).toBe("GUSTAV-23YZ-5EUR");
     expect(appPerkCode()).toMatch(/^APP5-[2-9A-HJ-NP-Z]{4}$/);
-    expect(appWeekCode()).toMatch(/^APPNADAL-[2-9A-HJ-NP-Z]{4}$/);
+    expect(hotDrinkCode(new Uint8Array([0, 1, 30, 31]))).toBe("JOOK-23YZ");
   });
 
-  it("gives an opening code to stop 150 only", () => {
+  it("gives an opening code to stop 50's hot drink and stop 150's app month only", () => {
+    expect(openingCode(50)).toMatch(/^JOOK-[2-9A-HJ-NP-Z]{4}$/);
     expect(openingCode(150)).toMatch(/^APP5-/);
-    for (const stop of [50, 100, 200, 250, 300, 350, 400]) expect(openingCode(stop)).toBeNull();
+    for (const stop of [100, 200, 250, 300, 350, 400]) expect(openingCode(stop)).toBeNull();
   });
 });
 
@@ -105,7 +106,7 @@ describe("double redemption", () => {
     await redeem(perk.id, days(1));
 
     // A request that read the perk before it was spent still cannot spend it again.
-    expect(await store.markRedeemed(memberId, { perkId: stale!.id, at: days(1), choice: null, code: null })).toBe(false);
+    expect(await store.markRedeemed(memberId, { perkId: stale!.id, at: days(1) })).toBe(false);
   });
 
   it("spends a gift card once", async () => {
@@ -145,18 +146,38 @@ describe("double redemption", () => {
 });
 
 describe("prize choice", () => {
-  it("makes a donation to the school from settings and spends the perk at once", async () => {
+  it("makes a donation to the place the member picked and spends the perk at once", async () => {
     const perk = railPerk(100);
 
-    expect(await choose(perk.id, "donation", days(1))).toEqual({
+    expect(await choose(perk.id, "donation", days(1), "2")).toEqual({
       status: "chosen",
       choice: "donation",
       giftCard: null,
-      school: "Näidiskooli",
+      place: "[ANNETUSKOHT 2]",
     });
-    expect(store.donations).toEqual([{ memberId, perkId: perk.id, school: "Näidiskooli", createdAt: days(1) }]);
+    expect(store.donations).toEqual([{ memberId, perkId: perk.id, school: "[ANNETUSKOHT 2]", createdAt: days(1) }]);
     expect(perkStatus(store.perks[0], days(1))).toBe("used");
     expect(await redeem(perk.id, days(2))).toEqual({ status: "already_used" });
+  });
+
+  it("refuses a donation without one of the 3 places, and leaves the prize to choose", async () => {
+    const perk = railPerk(100);
+
+    // No place at all: choosePrize itself, since choose() fills in place "1".
+    expect(await choosePrize(store, { memberId, perkId: perk.id, choice: "donation", now: days(1), newCode })).toEqual({
+      status: "choose_place",
+    });
+    for (const placeId of [null, "", "4"]) {
+      expect(await choose(perk.id, "donation", days(1), placeId)).toEqual({ status: "choose_place" });
+    }
+    expect(store.donations).toEqual([]);
+    expect(perkStatus(store.perks[0], days(1))).toBe("choosing");
+  });
+
+  it("ignores the place when the member takes the gift card", async () => {
+    const perk = railPerk(100);
+
+    expect(await choose(perk.id, "gift_card", days(1), "2")).toMatchObject({ status: "chosen", place: null });
   });
 
   it("asks for the choice before a prize can be spent", async () => {
@@ -259,7 +280,7 @@ describe("the automatic gift card after 3 days", () => {
       choice: "gift_card",
       at: days(3),
       giftCard: { code: "GUSTAV-LATE-5EUR", validUntil: days(63) },
-      school: null,
+      place: null,
     })).toBe(false);
     expect(store.giftCards).toEqual([]);
     expect(store.donations).toHaveLength(1);
@@ -293,7 +314,7 @@ describe("60-day validity", () => {
     const card = store.addPerk({ memberId, source: "birthday", stopAt: null, lap: null, code: "SYNNIPAEV-TEST", openedAt: opened, expiresAt: days(60) });
 
     expect(await redeem(card.id, days(60))).toEqual({ status: "expired" });
-    expect(await redeem(card.id, justBefore(days(60)))).toMatchObject({ status: "redeemed", code: "SYNNIPAEV-TEST" });
+    expect(await redeem(card.id, justBefore(days(60)))).toMatchObject({ status: "redeemed" });
   });
 
   it("gives a chosen gift card 60 days from the choice", async () => {
@@ -317,44 +338,19 @@ describe("60-day validity", () => {
   });
 });
 
-describe("stop 50: a hot drink or a week in the app", () => {
-  it("spends it as a hot drink by default", async () => {
+describe("stop 50: a hot drink with a code", () => {
+  it("is spent with Märgi kasutatuks and keeps its code, with no choice to make", async () => {
     const perk = railPerk(50);
 
-    expect(await redeem(perk.id, days(1))).toEqual({ status: "redeemed", perkId: perk.id, choice: "hot_drink", code: null });
-    expect(store.perks[0]).toMatchObject({ choice: "hot_drink", redeemedAt: days(1) });
+    expect(await redeem(perk.id, days(1))).toEqual({ status: "redeemed", perkId: perk.id });
+    expect(store.perks[0]).toMatchObject({ choice: null, code: "JOOK-TEST", redeemedAt: days(1) });
   });
 
-  it("spends it as an app week with a code", async () => {
+  it("can't be spent twice", async () => {
     const perk = railPerk(50);
+    await redeem(perk.id, days(1));
 
-    expect(await redeem(perk.id, days(1), "app_week")).toEqual({
-      status: "redeemed",
-      perkId: perk.id,
-      choice: "app_week",
-      code: "APPNADAL-TEST",
-    });
-    expect(store.perks[0]).toMatchObject({ choice: "app_week", code: "APPNADAL-TEST" });
-  });
-
-  it("can't be picked twice", async () => {
-    const perk = railPerk(50);
-    await redeem(perk.id, days(1), "app_week");
-
-    expect(await redeem(perk.id, days(1), "hot_drink")).toEqual({ status: "already_used" });
-    expect(store.perks[0].choice).toBe("app_week");
-  });
-
-  it("refuses stop 50's options on other perks", async () => {
-    const perk = railPerk(250);
-
-    expect(await redeem(perk.id, days(1), "app_week")).toEqual({ status: "invalid_choice" });
-  });
-
-  it("returns stop 150's code when it is spent", async () => {
-    const perk = railPerk(150);
-
-    expect(await redeem(perk.id, days(1))).toMatchObject({ status: "redeemed", code: "APP5-TEST" });
+    expect(await redeem(perk.id, days(2))).toEqual({ status: "already_used" });
   });
 });
 

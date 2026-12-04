@@ -5,11 +5,10 @@
 //     donation. With no choice by then, the gift card is given automatically.
 //     The gift card lasts 60 days from the choice, or from the end of the 3
 //     days when it was given automatically. A donation spends the perk at once.
-//   * Stop 50: a hot drink or a week free in the app. Picking either spends it;
-//     the app week is shown as a code.
-//   * Stop 150 and the birthday card: code only, spent with "Märgi kasutatuks".
+//   * Stop 50 (a hot drink, shown as a QR code at the till), stop 150 and the
+//     birthday card: a code, spent with "Märgi kasutatuks".
 //   * Stops 250 and 350: spent with "Märgi kasutatuks".
-//   * Every perk lasts 60 days from when it opened.
+//   * A perk lasts perkDaysFor() days from when it opened: 60, or 30 for 150 and 250.
 //
 // Perks are rows of their own, not part of the points: a lap reset or point
 // expiry never touches them. Every function takes "now" from the caller, so
@@ -21,20 +20,22 @@
 
 import { DAY_MS } from "./calendar-day";
 import { randomCodePart } from "./codes";
+import { donationPlace } from "./donations";
 import { PERK_DAYS } from "./points";
 import { STOPS } from "./rail";
 
 export type PrizeChoice = "gift_card" | "donation";
-/** Stop 50's two options. */
-export type DrinkOrApp = "hot_drink" | "app_week";
-/** Matches perks.choice in the database. */
-export type PerkChoice = PrizeChoice | DrinkOrApp;
+/**
+ * Matches perks.choice in the database. "hot_drink" and "app_week" are only on
+ * stop 50 perks spent before the final prototype dropped the app week.
+ */
+export type PerkChoice = PrizeChoice | "hot_drink" | "app_week";
 
 export const GIFT_CARD_AMOUNT = 5;
 export const GIFT_CARD_MIN_PURCHASE = 20;
 
-/** The stop whose perk is a hot drink or a week free in the app. */
-export const DRINK_OR_APP_STOP = 50;
+/** The hot-drink stop, whose perk opens with a code for its QR code. */
+export const HOT_DRINK_STOP = 50;
 
 /** A perks row, with its gift card once one has been given. */
 export type Perk = {
@@ -48,20 +49,19 @@ export type Perk = {
   /** Prize stops only: the last moment to choose. */
   chooseBy: Date | null;
   choice: PerkChoice | null;
-  /** Code-only perks: stop 150, the app week and the birthday card. */
+  /** Perks shown as a code: stop 50 (as a QR code), stop 150 and the birthday card. */
   code: string | null;
-  /** Set by "Märgi kasutatuks", or by choosing a donation or stop 50's option. */
+  /** Set by "Märgi kasutatuks", or by choosing a donation. */
   redeemedAt: Date | null;
   giftCard: { code: string; validUntil: Date } | null;
 };
 
 /**
  * prize: gift card or donation (100, 200, 300, 400)
- * drink_or_app: hot drink or app week (50)
- * code: shown as a code only (150, the birthday card)
+ * code: shown as a code (50 as a QR code, 150, the birthday card)
  * direct: spent as it is (250, 350)
  */
-export type PerkKind = "prize" | "drink_or_app" | "code" | "direct";
+export type PerkKind = "prize" | "code" | "direct";
 
 /**
  * choosing: a prize stop within its 3 days, with no choice yet
@@ -81,7 +81,8 @@ export type PerkRefusal =
   | "choose_first"
   | "already_used"
   | "expired"
-  | "invalid_choice";
+  | "invalid_choice"
+  | "choose_place";
 
 /** Saves a prize choice: the perk's choice, plus a gift_cards or donations row. */
 export type PrizeWrite = {
@@ -90,16 +91,14 @@ export type PrizeWrite = {
   /** When the choice was made, or the end of the 3 days for an automatic gift card. */
   at: Date;
   giftCard: { code: string; validUntil: Date } | null;
-  /** The donation's school, copied from settings.donation_school. */
-  school: string | null;
+  /** The donation place's name, from DONATION_PLACES. Saved in donations.school. */
+  place: string | null;
 };
 
-/** Spends a perk: sets redeemed_at, and stop 50's choice and code. */
+/** Spends a perk: sets redeemed_at. */
 export type RedeemWrite = {
   perkId: number;
   at: Date;
-  choice: DrinkOrApp | null;
-  code: string | null;
 };
 
 const STOP_TYPES = new Map(STOPS.map((stop) => [stop.at, stop.type]));
@@ -111,24 +110,24 @@ export function giftCardCode(bytes?: Uint8Array): string {
   return `GUSTAV-${randomCodePart(4, bytes)}-${GIFT_CARD_AMOUNT}EUR`;
 }
 
-/** The code for "Äpp 5 € (uutele)", stop 150. */
+/** The code for stop 150, "Rahva Raamatu äpp: 1 kuu 5 € eest". */
 export function appPerkCode(bytes?: Uint8Array): string {
   return `APP5-${randomCodePart(4, bytes)}`;
 }
 
-/** The code for stop 50's week free in the app. */
-export function appWeekCode(bytes?: Uint8Array): string {
-  return `APPNADAL-${randomCodePart(4, bytes)}`;
+/** The code for stop 50's hot drink, shown as a QR code at the till. */
+export function hotDrinkCode(bytes?: Uint8Array): string {
+  return `JOOK-${randomCodePart(4, bytes)}`;
 }
 
-/** The code a rail stop's perk opens with: only stop 150 has one. */
+/** The code a rail stop's perk opens with: stop 50's hot drink and stop 150's app month have one. */
 export function openingCode(stopAt: number): string | null {
+  if (stopAt === HOT_DRINK_STOP) return hotDrinkCode();
   return STOP_TYPES.get(stopAt) === "code_once" ? appPerkCode() : null;
 }
 
 export function perkKind(perk: Pick<Perk, "source" | "stopAt">): PerkKind {
-  if (perk.source === "birthday") return "code";
-  if (perk.stopAt === DRINK_OR_APP_STOP) return "drink_or_app";
+  if (perk.source === "birthday" || perk.stopAt === HOT_DRINK_STOP) return "code";
   const type = perk.stopAt === null ? undefined : STOP_TYPES.get(perk.stopAt);
   if (type === "prize_choice") return "prize";
   if (type === "code_once") return "code";
@@ -153,21 +152,22 @@ export function prizeChoiceWrite(
   perk: Perk,
   choice: PrizeChoice,
   now: Date,
-  { school, code }: { school: string | null; code: string },
+  { placeId, code }: { placeId?: unknown; code: string },
 ): PrizeWrite | PerkRefusal {
   if (choice !== "gift_card" && choice !== "donation") return "invalid_choice";
   if (perkKind(perk) !== "prize") return "not_a_prize";
   if (perk.choice !== null || perk.redeemedAt) return "already_chosen";
   const status = perkStatus(perk, now);
   if (status !== "choosing") return "choice_closed";
-  if (choice === "donation" && !school) throw new Error("A donation needs settings.donation_school");
+  const place = choice === "donation" ? donationPlace(placeId) : undefined;
+  if (choice === "donation" && !place) return "choose_place";
 
   return {
     perkId: perk.id,
     choice,
     at: now,
     giftCard: choice === "gift_card" ? { code, validUntil: addDays(now, PERK_DAYS) } : null,
-    school: choice === "donation" ? school : null,
+    place: place?.name ?? null,
   };
 }
 
@@ -184,34 +184,17 @@ export function autoGiftCardWrite(perk: Perk, now: Date, code: string): PrizeWri
     choice: "gift_card",
     at: perk.chooseBy,
     giftCard: { code, validUntil: addDays(perk.chooseBy, PERK_DAYS) },
-    school: null,
+    place: null,
   };
 }
 
-/**
- * "Märgi kasutatuks". Stop 50 takes its option (a hot drink unless the app
- * week is picked); every other perk takes none.
- */
-export function redeemWrite(
-  perk: Perk,
-  now: Date,
-  { choice, code }: { choice?: DrinkOrApp; code: string },
-): RedeemWrite | PerkRefusal {
-  const kind = perkKind(perk);
-  if (kind === "drink_or_app") {
-    if (choice !== undefined && choice !== "hot_drink" && choice !== "app_week") return "invalid_choice";
-  } else if (choice !== undefined) {
-    return "invalid_choice";
-  }
-
+/** "Märgi kasutatuks": spends any perk that is available. */
+export function redeemWrite(perk: Perk, now: Date): RedeemWrite | PerkRefusal {
   const status = perkStatus(perk, now);
   if (status === "used") return "already_used";
   if (status === "choosing" || status === "unclaimed") return "choose_first";
   if (status === "expired") return "expired";
-
-  if (kind !== "drink_or_app") return { perkId: perk.id, at: now, choice: null, code: null };
-  const picked = choice ?? "hot_drink";
-  return { perkId: perk.id, at: now, choice: picked, code: picked === "app_week" ? code : null };
+  return { perkId: perk.id, at: now };
 }
 
 /** What perk redemption needs from the database. The Supabase version is in supabase-perk-store.ts. */
@@ -228,8 +211,6 @@ export interface PerkStore {
   givePrize(memberId: string, write: PrizeWrite): Promise<boolean>;
   /** Spends the perk, only while redeemed_at is empty. Returns false when it was already spent. */
   markRedeemed(memberId: string, write: RedeemWrite): Promise<boolean>;
-  /** settings.donation_school, or null when it is missing. */
-  donationSchool(): Promise<string | null>;
 }
 
 /** gift_cards.code is unique: the random code is already taken. */
@@ -255,16 +236,20 @@ async function givePrizeWithFreshCode(store: PerkStore, memberId: string, write:
 }
 
 export type ChoosePrizeResult =
-  | { status: "chosen"; choice: PrizeChoice; giftCard: PrizeWrite["giftCard"]; school: string | null }
+  | { status: "chosen"; choice: PrizeChoice; giftCard: PrizeWrite["giftCard"]; place: string | null }
   | { status: PerkRefusal };
 
-/** The member chooses a gift card or a donation at a prize stop. Safe to send twice: the second is refused. */
+/**
+ * The member chooses a gift card or a donation at a prize stop; a donation
+ * also needs placeId, one of DONATION_PLACES. Safe to send twice: the second is refused.
+ */
 export async function choosePrize(
   store: PerkStore,
-  { memberId, perkId, choice, now, newCode = giftCardCode }: {
+  { memberId, perkId, choice, placeId, now, newCode = giftCardCode }: {
     memberId: string;
     perkId: number;
     choice: PrizeChoice;
+    placeId?: unknown;
     now: Date;
     newCode?: () => string;
   },
@@ -272,13 +257,12 @@ export async function choosePrize(
   const perk = await store.perk(memberId, perkId);
   if (!perk) return { status: "not_found" };
 
-  const school = choice === "donation" ? await store.donationSchool() : null;
-  const write = prizeChoiceWrite(perk, choice, now, { school, code: newCode() });
+  const write = prizeChoiceWrite(perk, choice, now, { placeId, code: newCode() });
   if (typeof write === "string") return { status: write };
 
   const { saved, write: written } = await givePrizeWithFreshCode(store, memberId, write, newCode);
   if (!saved) return { status: "already_chosen" };
-  return { status: "chosen", choice: written.choice, giftCard: written.giftCard, school: written.school };
+  return { status: "chosen", choice: written.choice, giftCard: written.giftCard, place: written.place };
 }
 
 export type AutoGiftCard = { perkId: number; code: string; validUntil: Date };
@@ -302,27 +286,19 @@ export async function settleUnclaimedPrizes(
   return given;
 }
 
-export type RedeemResult =
-  | { status: "redeemed"; perkId: number; choice: DrinkOrApp | null; code: string | null }
-  | { status: PerkRefusal };
+export type RedeemResult = { status: "redeemed"; perkId: number } | { status: PerkRefusal };
 
 /** "Märgi kasutatuks" (demo only). A perk can be spent once: a second request is refused. */
 export async function redeemPerk(
   store: PerkStore,
-  { memberId, perkId, now, choice, newCode = appWeekCode }: {
-    memberId: string;
-    perkId: number;
-    now: Date;
-    choice?: DrinkOrApp;
-    newCode?: () => string;
-  },
+  { memberId, perkId, now }: { memberId: string; perkId: number; now: Date },
 ): Promise<RedeemResult> {
   const perk = await store.perk(memberId, perkId);
   if (!perk) return { status: "not_found" };
 
-  const write = redeemWrite(perk, now, { choice, code: newCode() });
+  const write = redeemWrite(perk, now);
   if (typeof write === "string") return { status: write };
 
   if (!(await store.markRedeemed(memberId, write))) return { status: "already_used" };
-  return { status: "redeemed", perkId: write.perkId, choice: write.choice, code: write.code ?? perk.code };
+  return { status: "redeemed", perkId: write.perkId };
 }

@@ -88,7 +88,7 @@ describe("railView perks", () => {
     expect(railView(points(), [late], [], now).perks[0].choosing).toBe(false);
 
     const donated = perk({ stopAt: 200, choice: "donation", chooseBy: day("2026-11-12") });
-    expect(railView(points(), [donated], [], now).perks[0]).toMatchObject({ choosing: false, title: "5 € annetus kooliraamatukogule" });
+    expect(railView(points(), [donated], [], now).perks[0]).toMatchObject({ choosing: false, title: "5 € annetus" });
   });
 
   it("dates a chosen gift card by the card, whose 60 days start from the choice", () => {

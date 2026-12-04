@@ -177,7 +177,6 @@ function PerkRow({ perk }: { perk: PerkView }) {
           title={perk.title}
           validUntil={validUntil}
           code={perk.code}
-          choice={perk.choice}
         />
       }
     />

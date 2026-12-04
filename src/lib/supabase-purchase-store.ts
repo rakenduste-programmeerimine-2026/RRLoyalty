@@ -3,7 +3,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { openingCode } from "./perks";
-import type { PurchaseOutcome } from "./points";
+import { DOUBLE_POINTS_STOP, type PurchaseOutcome } from "./points";
 import { recordPurchase, type PurchaseRequest, type RecordedPurchase } from "./purchases";
 import type {
   Channel,
@@ -92,6 +92,20 @@ export class SupabasePurchaseStore implements PurchaseStore {
       lapPoints: Number(points.data.current_lap_points),
       lastPurchaseAt: previous.data ? new Date(previous.data.purchased_at) : null,
     };
+  }
+
+  async doublePointsActivatedAt(memberId: string, at: Date): Promise<Date | null> {
+    const { data, error } = await this.db
+      .from("perks")
+      .select("redeemed_at")
+      .eq("member_id", memberId)
+      .eq("stop_at", DOUBLE_POINTS_STOP)
+      .lte("redeemed_at", at.toISOString())
+      .order("redeemed_at", { ascending: false })
+      .limit(1)
+      .maybeSingle<{ redeemed_at: string }>();
+    if (error) throw new Error(`Could not read the double-points activation: ${error.message}`);
+    return data ? new Date(data.redeemed_at) : null;
   }
 
   async recordPurchasePoints(

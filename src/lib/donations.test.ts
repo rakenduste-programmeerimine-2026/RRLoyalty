@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { donationsView, libraryName, type DonationRow } from "./donations";
+import { DONATION_PLACES, donationPlace, donationsView, type DonationRow } from "./donations";
 
 const row = (overrides: Partial<DonationRow>): DonationRow => ({
   id: 1,
   amount: 5,
-  school: "Näidiskooli",
+  school: "[ANNETUSKOHT 1]",
   createdAt: new Date("2026-11-12T10:00:00Z"),
   stopAt: 100,
   ...overrides,
@@ -34,8 +34,14 @@ describe("donationsView", () => {
   });
 });
 
-describe("libraryName", () => {
-  it("names the school's library", () => {
-    expect(libraryName("Näidiskooli")).toBe("Näidiskooli raamatukogu");
+describe("donation places", () => {
+  it("offers 3 places with their own ids", () => {
+    expect(DONATION_PLACES).toHaveLength(3);
+    expect(new Set(DONATION_PLACES.map((place) => place.id)).size).toBe(3);
+  });
+
+  it("finds a place by its id and nothing for any other value", () => {
+    expect(donationPlace("2")).toEqual(DONATION_PLACES[1]);
+    for (const value of ["4", "", null, undefined, 2]) expect(donationPlace(value)).toBeUndefined();
   });
 });

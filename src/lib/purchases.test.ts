@@ -31,6 +31,24 @@ describe("recordPurchase", () => {
     ]);
   });
 
+  it("earns double within 24 hours of activating the double-points day", async () => {
+    store.doublePointsActivations.push({ memberId, at: new Date(at.getTime() - 60 * 60 * 1000) });
+
+    expect(await buy("store", 18.99, "store-1")).toMatchObject({ points: 36 });
+    expect(store.pointsOf(memberId)).toBe(70);
+  });
+
+  it("earns single once the double-points day is over, or before it is activated", async () => {
+    store.doublePointsActivations.push(
+      { memberId, at: new Date(at.getTime() - 24 * 60 * 60 * 1000) },
+      { memberId: "member-2", at: new Date(at.getTime() - 60 * 60 * 1000) },
+    );
+    expect(await buy("store", 18.99, "store-1")).toMatchObject({ points: 18 });
+
+    store.doublePointsActivations.push({ memberId, at: new Date(at.getTime() + 60 * 60 * 1000) });
+    expect(await buy("store", 10, "store-2")).toMatchObject({ points: 10 });
+  });
+
   it("awards points once when the same purchase is processed twice", async () => {
     const first = await buy("e_shop", 18, "order-1001");
     const second = await buy("e_shop", 18, "order-1001");

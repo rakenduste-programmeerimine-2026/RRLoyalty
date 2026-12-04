@@ -73,7 +73,7 @@ export function prizeMessage(perk: Pick<MessagePerk, "id" | "stopAt" | "openedAt
   return {
     kind: "points_100",
     title: `Sul on ${perk.stopAt} punkti – vali oma tasu`,
-    body: "Vali 3 päeva jooksul: 5 € kinkekaart endale või 5 € annetus kooliraamatukogule.",
+    body: "Vali 3 päeva jooksul: 5 € kinkekaart endale või 5 € annetus ühele kolmest annetuskohast.",
     link: PRIZE_LINK,
     eventKey: `points_100:perk:${perk.id}`,
     createdAt: perk.openedAt,

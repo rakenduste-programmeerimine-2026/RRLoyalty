@@ -17,3 +17,5 @@
 .choice:has(input:checked) { padding: 13px; border: 2px solid var(--teal); background: var(--sky); }
 .choice input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--teal); }
 .choice b { display: block; color: var(--ink); font-size: 15px; font-weight: 600; }
+.prize .places { margin-top: 4px; }
+.prize .places legend { margin-bottom: 8px; color: var(--ink); font-size: 15px; font-weight: 600; }

@@ -23,6 +23,8 @@ export class MemoryPurchaseStore implements PurchaseStore {
   purchases: StoredPurchase[] = [];
   ledger: LedgerRow[] = [];
   perks: PerkRow[] = [];
+  /** When each member activated a double-points perk (its redeemed_at in the database). */
+  doublePointsActivations: { memberId: string; at: Date }[] = [];
   /** Set to make the next recordPurchasePoints call fail before writing, like a dropped connection. */
   failNextPointsWrite = false;
 
@@ -45,6 +47,13 @@ export class MemoryPurchaseStore implements PurchaseStore {
       lapPoints: total % RAIL_END,
       lastPurchaseAt: earlier.length > 0 ? new Date(Math.max(...earlier)) : null,
     };
+  }
+
+  async doublePointsActivatedAt(memberId: string, at: Date): Promise<Date | null> {
+    const times = this.doublePointsActivations
+      .filter((row) => row.memberId === memberId && row.at <= at)
+      .map((row) => row.at.getTime());
+    return times.length > 0 ? new Date(Math.max(...times)) : null;
   }
 
   async recordPurchasePoints(

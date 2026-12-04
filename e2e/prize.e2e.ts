@@ -22,20 +22,22 @@ test.describe.serial("prize stops", () => {
     await expect(page.getByRole("heading", { name: "Praegu pole tasu valida" })).toBeVisible();
   });
 
-  test("at 200 points the member chooses the donation to the school library", async ({ page }) => {
+  test("at 200 points the member donates to the place they pick", async ({ page }) => {
     await buyUpTo(page, 200);
 
     await page.goto("/konto/gustavi-rada/tasu");
     await expect(page.getByRole("heading", { name: "Vali oma 200 punkti tasu" })).toBeVisible();
-    await page.getByLabel(/Anneta 5 € kooliraamatukogule/).check();
+    await page.getByLabel(/Anneta 5 €/).check();
+    // The 3 places appear once the donation is picked; the first is selected.
+    await page.getByLabel(/\[ANNETUSKOHT 2\]/).check();
     await page.getByRole("button", { name: "Kinnita valik" }).click();
 
-    await expect(page).toHaveURL(/\/konto\/gustavi-rada\/annetus$/);
+    await expect(page).toHaveURL(/\/konto\/gustavi-rada\/annetus\?koht=2$/);
     await expect(page.getByRole("heading", { name: "Aitäh!" })).toBeVisible();
-    await expect(page.getByText("Sinu 5 € läheb Näidiskooli raamatukogule.").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("Sinu 5 € läheb: [ANNETUSKOHT 2].").filter({ visible: true })).toBeVisible();
 
     await page.goto("/konto/annetused");
     await expect(page.getByText("Kokku annetatud").filter({ visible: true })).toBeVisible();
-    await expect(page.getByText("Näidiskooli raamatukogu").filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText("[ANNETUSKOHT 2]").filter({ visible: true }).first()).toBeVisible();
   });
 });

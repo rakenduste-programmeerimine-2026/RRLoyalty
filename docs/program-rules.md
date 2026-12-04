@@ -70,6 +70,7 @@ The agreed rules for the prototype. When the code or an issue disagrees with thi
 
 - Sign-in is email and password through a hosted Supabase project, with a seeded demo account.
 - The demo member starts on 34 points, so the name-day purchase of €18 takes them to 52.
+- The seed's dates follow the day it runs: the demo member's purchases fall 60 to 41 days before it, and their name day a week after it. Run `npm run seed` on the hosted project in the week before presenting, so the name day is still ahead.
 - The Supabase free plan pauses after about a week without activity, so open the project before presenting.
 
 ## Open with the client

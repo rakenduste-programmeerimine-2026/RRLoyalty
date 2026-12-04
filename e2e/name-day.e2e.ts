@@ -6,7 +6,7 @@ import { lapPoints, triggerNameDay } from "./demo";
 
 test("a member buys a namesake book on their name day and earns the points", async ({ page }) => {
   const before = await lapPoints(page);
-  // The seeded demo member's name day is 19 November; /demo moves "today" there.
+  // The seed puts the demo member's name day a week after it runs; /demo moves "today" there.
   await triggerNameDay(page);
 
   await page.goto("/postkast/nimepaev");

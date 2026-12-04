@@ -23,7 +23,7 @@ export function GiftCardPerk({ perkId, code, validUntil, qrSvg, used, expired }:
   function markUsed() {
     setError(undefined);
     startSaving(async () => {
-      const result = await redeemPerkAction(perkId, null);
+      const result = await redeemPerkAction(perkId);
       // On success the page reloads from the server and shows the used card.
       if (result?.error) setError(result.error);
       setConfirming(false);

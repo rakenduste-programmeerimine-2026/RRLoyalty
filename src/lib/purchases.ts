@@ -10,7 +10,7 @@
 // lap from 0. Until then the pages count overdue points as 0 (laps.ts).
 
 import { pointsExpireAt } from "./laps";
-import { earnFromPurchase } from "./points";
+import { earnFromPurchase, isDoublePoints } from "./points";
 import type { Channel, PurchaseStatus, PurchaseStore } from "./purchase-store";
 
 export type { Channel } from "./purchase-store";
@@ -99,11 +99,14 @@ export async function recordPurchase(store: PurchaseStore, request: PurchaseRequ
     expiresAt !== null && purchase.purchasedAt >= expiresAt && position.lapPoints > 0
       ? { points: -position.lapPoints, at: expiresAt }
       : null;
+  // Double points come from stop 250's perk: 24 hours from when the member activated it.
+  const activatedAt = await store.doublePointsActivatedAt(purchase.memberId, purchase.purchasedAt);
   const outcome = earnFromPurchase({
     lap: position.lap,
     lapPoints: expiry ? 0 : position.lapPoints,
     amountPaid: purchase.amountPaid,
     at: purchase.purchasedAt,
+    doublePoints: isDoublePoints(activatedAt, purchase.purchasedAt),
   });
   const written = await store.recordPurchasePoints(purchase.memberId, purchase.id, outcome, expiry);
 

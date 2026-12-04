@@ -40,8 +40,6 @@ function must<T>(result: SupabaseResult<T>, what: string): T {
 // Demo data. The stops come from src/lib/rail.ts, so code and database agree.
 // ---------------------------------------------------------------------------
 
-const settings = [{ key: "donation_school", value: "Näidiskooli" }];
-
 // The demo's dates follow the day the seed runs (#103), so the name-day story
 // keeps working: fixed dates broke it once the name day had passed, because
 // the next one was a year away and Mari's points had expired by then.
@@ -102,8 +100,6 @@ const purchases = [
 // ---------------------------------------------------------------------------
 
 async function seedReferenceData() {
-  ok(await db.from("settings").upsert(settings, { onConflict: "key" }), "save settings");
-
   const stops = STOPS.map((stop) => ({ at: stop.at, reward: stop.label, type: stop.type }));
   ok(await db.from("rail_stops").upsert(stops, { onConflict: "at" }), "save rail stops");
 

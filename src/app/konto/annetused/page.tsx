@@ -6,7 +6,7 @@ import { AccountShell } from "@/components/AccountShell";
 import { EmptyState, LoadError } from "@/components/EmptyState";
 import { RewardRow } from "@/components/RewardRow";
 import { getMember } from "@/lib/auth";
-import { donationsView, libraryName, type DonationRow } from "@/lib/donations";
+import { donationsView, type DonationRow } from "@/lib/donations";
 import { euros } from "@/lib/gift-cards";
 import { formatDate } from "@/lib/rail-account";
 import { loadDonations } from "@/lib/supabase-donations";
@@ -48,7 +48,7 @@ async function Donations() {
         title="Sa pole veel annetanud"
         action={<Link className="btn btn--ghost btn--small" href="/konto/gustavi-rada">Vaata Gustavi rada</Link>}
       >
-        Gustavi raja 100 punkti peatuses saad kinkekaardi asemel annetada 5 € kooliraamatukogule.
+        Gustavi raja 100, 200, 300 ja 400 punkti peatuses saad kinkekaardi asemel annetada 5 € ühele kolmest annetuskohast.
       </EmptyState>
     );
   }
@@ -60,7 +60,7 @@ async function Donations() {
         {view.items.map((item) => (
           <li key={item.id}>
             <RewardRow
-              title={libraryName(item.school)}
+              title={item.school}
               detail={`${formatDate(item.createdAt)} · ${euros(item.amount)} · ${item.source}`}
             />
           </li>

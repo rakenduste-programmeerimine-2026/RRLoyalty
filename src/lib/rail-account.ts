@@ -50,7 +50,7 @@ export type PerkView = {
   id: number;
   /** Null for the birthday card. */
   stopAt: number | null;
-  /** "gift_card", "donation", "hot_drink" or "app_week" once chosen, otherwise null. */
+  /** "gift_card" or "donation" once chosen, otherwise null (older stop 50 perks may hold "hot_drink" or "app_week"). */
   choice: string | null;
   title: string;
   expiresAt: Date;
@@ -80,10 +80,9 @@ const PRIZE_STOPS = new Set(STOPS.filter((stop) => stop.type === "prize_choice")
 function perkTitle(perk: PerkRow): string {
   if (perk.source === "birthday") return "5 € sünnipäevakaart";
   if (perk.stopAt !== null && PRIZE_STOPS.has(perk.stopAt)) {
-    if (perk.choice === "donation") return "5 € annetus kooliraamatukogule";
+    if (perk.choice === "donation") return "5 € annetus";
     if (perk.choice === "gift_card") return "5 € kinkekaart";
   }
-  if (perk.stopAt === 50 && perk.choice === "app_week") return "Nädal tasuta äpis";
   return (perk.stopAt !== null && STOP_TITLES.get(perk.stopAt)) || "Hüve";
 }
 

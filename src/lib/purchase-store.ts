@@ -65,6 +65,11 @@ export interface PurchaseStore {
   /** Where the member stands before `purchase`, which is already saved. */
   lapPosition(memberId: string, purchase: { id: number; purchasedAt: Date }): Promise<LapPosition>;
   /**
+   * When the member last activated (spent) a double-points perk, at or before
+   * `at`, or null when they never have. The purchase earns double within 24 hours of it.
+   */
+  doublePointsActivatedAt(memberId: string, at: Date): Promise<Date | null>;
+  /**
    * Writes the expiry row first when there is one, then one earn row to
    * points_ledger and a perks row (source 'rail') per opened perk, all or
    * nothing. Idempotent per purchase: points_ledger.purchase_id is unique, so a

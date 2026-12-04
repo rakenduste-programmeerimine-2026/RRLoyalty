@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { earnFromPurchase, pointsForPurchase, stopsPassed } from "./points";
+import { earnFromPurchase, isDoublePoints, pointsForPurchase, stopsPassed } from "./points";
 
 const at = new Date("2026-11-08T12:00:00Z");
 const daysAfter = (days: number) => new Date(at.getTime() + days * 24 * 60 * 60 * 1000);
@@ -30,6 +30,21 @@ describe("pointsForPurchase", () => {
   it("rejects a negative or non-numeric amount", () => {
     expect(() => pointsForPurchase(-1)).toThrow(RangeError);
     expect(() => pointsForPurchase(Number.NaN)).toThrow(RangeError);
+  });
+});
+
+describe("isDoublePoints", () => {
+  const hours = (n: number) => new Date(at.getTime() + n * 60 * 60 * 1000);
+
+  it("is on from the activation for 24 hours", () => {
+    expect(isDoublePoints(at, at)).toBe(true);
+    expect(isDoublePoints(at, hours(23.99))).toBe(true);
+  });
+
+  it("is off once the 24 hours are over, before the activation, and without one", () => {
+    expect(isDoublePoints(at, hours(24))).toBe(false);
+    expect(isDoublePoints(at, hours(-1))).toBe(false);
+    expect(isDoublePoints(null, at)).toBe(false);
   });
 });
 
@@ -90,6 +105,25 @@ describe("earnFromPurchase", () => {
       [150, null],
       [200, daysAfter(3)],
     ]);
+  });
+
+  it("gives the 150 and 250 perks 30 days and every other perk 60", () => {
+    const outcome = earnFromPurchase({ lap: 1, lapPoints: 90, amountPaid: 200, at });
+
+    expect(outcome.perks.map((perk) => [perk.stopAt, perk.expiresAt])).toEqual([
+      [100, daysAfter(60)],
+      [150, daysAfter(30)],
+      [200, daysAfter(60)],
+      [250, daysAfter(30)],
+    ]);
+  });
+
+  it("earns 2 points per euro on a double-points day, and the doubled points pass stops", () => {
+    const outcome = earnFromPurchase({ lap: 1, lapPoints: 90, amountPaid: 10.99, at, doublePoints: true });
+
+    expect(outcome.points).toBe(20);
+    expect(outcome.lapPointsAfter).toBe(110);
+    expect(outcome.perks.map((perk) => perk.stopAt)).toEqual([100]);
   });
 
   it("opens no perk when no stop is reached", () => {

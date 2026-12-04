@@ -11,7 +11,6 @@ import {
   settleUnclaimedPrizes,
   type AutoGiftCard,
   type ChoosePrizeResult,
-  type DrinkOrApp,
   type Perk,
   type PerkChoice,
   type PerkStore,
@@ -100,7 +99,8 @@ export class SupabasePerkStore implements PerkStore {
       p_at: write.at.toISOString(),
       p_code: write.giftCard?.code ?? null,
       p_valid_until: write.giftCard?.validUntil.toISOString() ?? null,
-      p_school: write.school,
+      // donations.school holds the chosen place's name.
+      p_school: write.place,
     });
     if (error) {
       if (error.code === UNIQUE_VIOLATION && write.giftCard && error.message.includes("gift_cards_code_key")) {
@@ -116,21 +116,12 @@ export class SupabasePerkStore implements PerkStore {
       p_member_id: memberId,
       p_perk_id: write.perkId,
       p_at: write.at.toISOString(),
-      p_choice: write.choice,
-      p_code: write.code,
+      // redeem_perk() still takes stop 50's old app-week option; nothing sets it now.
+      p_choice: null,
+      p_code: null,
     });
     if (error) throw new Error(`Could not spend the perk: ${error.message}`);
     return data === true;
-  }
-
-  async donationSchool(): Promise<string | null> {
-    const { data, error } = await this.db
-      .from("settings")
-      .select("value")
-      .eq("key", "donation_school")
-      .maybeSingle<{ value: string }>();
-    if (error) throw new Error(`Could not read settings.donation_school: ${error.message}`);
-    return data?.value?.trim() || null;
   }
 }
 
@@ -140,14 +131,20 @@ const store = () => new SupabasePerkStore(createAdminClient());
 // member (getMember in auth.ts). `now` is the moment to act at; /demo passes
 // its skipped-ahead date.
 
-/** The member chooses a gift card or a donation at a prize stop. */
-export function choosePrizeInSupabase(memberId: string, perkId: number, choice: PrizeChoice, now = new Date()): Promise<ChoosePrizeResult> {
-  return choosePrize(store(), { memberId, perkId, choice, now });
+/** The member chooses a gift card or a donation (to placeId) at a prize stop. */
+export function choosePrizeInSupabase(
+  memberId: string,
+  perkId: number,
+  choice: PrizeChoice,
+  placeId: unknown,
+  now = new Date(),
+): Promise<ChoosePrizeResult> {
+  return choosePrize(store(), { memberId, perkId, choice, placeId, now });
 }
 
-/** "Märgi kasutatuks". Stop 50 takes "hot_drink" (the default) or "app_week". */
-export function redeemPerkInSupabase(memberId: string, perkId: number, now = new Date(), choice?: DrinkOrApp): Promise<RedeemResult> {
-  return redeemPerk(store(), { memberId, perkId, now, choice });
+/** "Märgi kasutatuks". */
+export function redeemPerkInSupabase(memberId: string, perkId: number, now = new Date()): Promise<RedeemResult> {
+  return redeemPerk(store(), { memberId, perkId, now });
 }
 
 /** Gives the automatic gift card for every prize left unchosen for 3 days. */

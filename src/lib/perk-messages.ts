@@ -12,6 +12,7 @@ const MESSAGES: Record<PerkRefusal, string> = {
   already_used: "See hüve on juba kasutatud.",
   expired: "Selle hüve kehtivus on läbi.",
   invalid_choice: "Vali kinkekaart või annetus.",
+  choose_place: "Vali, kuhu annetad.",
 };
 
 export function perkRefusalMessage(refusal: PerkRefusal): string {

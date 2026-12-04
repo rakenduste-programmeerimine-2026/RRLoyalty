@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, useTransition } from "react";
 import { Icon } from "@/components/Icon";
-import type { DrinkOrApp } from "@/lib/perks";
+import { HOT_DRINK_STOP } from "@/lib/perks";
 import { redeemPerkAction } from "./actions";
 import "./PerkDialog.css";
 
@@ -12,35 +12,33 @@ type PerkDialogProps = {
   title: string;
   /** "dd.mm.yyyy" */
   validUntil: string;
-  /** App perks and the birthday card are shown as a code (docs/program-rules.md). */
+  /** The hot drink, the app perk and the birthday card are shown as a code (docs/program-rules.md). */
   code: string | null;
-  /** "app_week" once the member swapped the hot drink for it. */
-  choice: string | null;
 };
 
 /**
  * "Ava" on an open perk, and the sheet it opens. Spending goes through the
  * server (#14): a perk can be spent once, and the page then reloads without it.
  */
-export function PerkDialog({ perkId, stopAt, title, validUntil, code, choice }: PerkDialogProps) {
+export function PerkDialog({ perkId, stopAt, title, validUntil, code }: PerkDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [confirming, setConfirming] = useState(false);
-  const [message, setMessage] = useState<{ error?: string; code?: string }>();
+  const [error, setError] = useState<string>();
   const [saving, startSaving] = useTransition();
 
-  function redeem(option: DrinkOrApp | null) {
-    setMessage(undefined);
+  function redeem() {
+    setError(undefined);
     startSaving(async () => {
-      const result = await redeemPerkAction(perkId, option);
+      const result = await redeemPerkAction(perkId);
       setConfirming(false);
-      if (result?.error) setMessage({ error: result.error });
-      else if (result?.code) setMessage({ code: result.code });
+      if (result?.error) setError(result.error);
     });
   }
 
   const close = () => dialog.current?.close();
-  const canSwap = stopAt === 50 && choice !== "app_week";
+  // The hot drink's code is shown at the till; the others are typed into the app.
+  const codeHint = stopAt === HOT_DRINK_STOP ? "Näita koodi kassas. " : "Sisesta kood äpis. ";
 
   return (
     <>
@@ -54,18 +52,13 @@ export function PerkDialog({ perkId, stopAt, title, validUntil, code, choice }: 
         </div>
         {code && <p className="code">{code}</p>}
         <p className="muted small">
-          {code ? "Sisesta kood äpis. " : "Näita seda kassas. "}Kehtib kuni {validUntil}.
+          {code ? codeHint : "Näita seda kassas. "}Kehtib kuni {validUntil}.
         </p>
-        {message?.error && <p className="form-error" role="alert">{message.error}</p>}
-        {message?.code && (
-          <p role="status">
-            Nädal tasuta äpis on aktiveeritud. Kood: <b className="code">{message.code}</b>
-          </p>
-        )}
+        {error && <p className="form-error" role="alert">{error}</p>}
         {confirming ? (
           <div className="confirm" role="group" aria-label="Kinnita kasutamine">
             <span className="small">Märkida hüve kasutatuks?</span>
-            <button type="button" className="textlink" disabled={saving} onClick={() => redeem(stopAt === 50 ? "hot_drink" : null)}>
+            <button type="button" className="textlink" disabled={saving} onClick={redeem}>
               {saving ? "Salvestan…" : "Jah"}
             </button>
             <button type="button" className="textlink" disabled={saving} onClick={() => setConfirming(false)}>Tühista</button>
@@ -73,11 +66,6 @@ export function PerkDialog({ perkId, stopAt, title, validUntil, code, choice }: 
         ) : (
           <button type="button" className="textlink" onClick={() => setConfirming(true)}>
             Märgi kasutatuks (demo)
-          </button>
-        )}
-        {canSwap && !confirming && (
-          <button type="button" className="textlink" disabled={saving} onClick={() => redeem("app_week")}>
-            Vali hoopis nädal tasuta äpis
           </button>
         )}
         <button type="button" className="btn btn--ghost" onClick={close}>Valmis</button>

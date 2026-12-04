@@ -6,7 +6,6 @@ import { ShopError, ShopLoading } from "@/components/ShopError";
 import { getMember } from "@/lib/auth";
 import { getNow } from "@/lib/demo-now";
 import { formatDate } from "@/lib/rail-account";
-import { donationSchool } from "@/lib/settings";
 import { loadOpenPrize, type OpenPrize } from "@/lib/supabase-prize";
 import { PrizeForm } from "./PrizeForm";
 
@@ -29,9 +28,8 @@ async function OpenPrizeForm() {
   await getMember(PATH);
 
   let prize: OpenPrize | null;
-  let school: string | null;
   try {
-    [prize, school] = await Promise.all([loadOpenPrize(await getNow()), donationSchool()]);
+    prize = await loadOpenPrize(await getNow());
   } catch (error) {
     console.error("Could not load the prize choice", error);
     return <ShopError title={TITLE} backTo={BACK} retry={PATH} />;
@@ -61,7 +59,6 @@ async function OpenPrizeForm() {
         perkId={prize.perkId}
         stop={prize.stopAt}
         chooseBy={`${formatDate(prize.chooseBy)} ${time.format(prize.chooseBy)}`}
-        school={school}
       />
     </Screen>
   );

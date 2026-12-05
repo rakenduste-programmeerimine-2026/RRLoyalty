@@ -3,31 +3,182 @@
  * styles in a .css file next to it (SiteHeader.css, Rail.css, …).
  */
 
-/* Tokens sampled from rahvaraamat.ee. Change the brand here. */
+/*
+ * Design tokens from the client's final prototype
+ * (https://gustavi-rada.vercel.app/assets/tokens.css). Change the brand here.
+ */
 :root {
-  --ink: #231e33;
-  --ink-soft: #5b5668;
-  --cream: #f9f1f0;
-  --paper: #fdfaf9;
+  /* Palette */
+  --plum-900: #231e33;
+  --plum-logo: #3c232b;
+  --beige-50: #fdfaf9;
+  --beige-100: #f9f1f0;
+  --purple-700: #463c67;
+  --lavender-500: #7965a8;
+  --lavender-200: #ddd8e9;
+  --lavender-50: #f1eff6;
+  --teal-700: #006666;
+  --teal-800: #003d3d;
+  --mint-200: #bcdddd;
+  --blue-500: #3c83c2;
+  --blue-700: #224a6d;
+  --sky-300: #8db7dc;
+  --sky-100: #d2e2f1;
+  --pink-200: #f5e0e1;
+  --pink-50: #fbf3f3;
+  --nude-200: #ffe6d6;
+  --yellow-200: #fefbad;
+  --yellow-100: #fef9d5;
+  --signal-red: #d00e40;
+  --signal-yellow: #fbf452;
+  --signal-cyan: #00e0e0;
+  --ink-900: #231e33;
+  --ink-700: #463c67;
+  --ink-500: #6e6880;
+  --ink-300: #a7a2b5;
+  --line-200: #e7e2ec;
+  --line-100: #efeaf1;
   --white: #ffffff;
-  --teal: #006666;
-  --teal-dark: #004d4d;
+
+  /* Roles */
+  --bg-page: var(--beige-50);
+  --bg-page-alt: var(--lavender-50);
+  --surface-card: var(--white);
+  --surface-raised: var(--white);
+  --surface-inverse: var(--plum-900);
+  --surface-sunken: var(--beige-100);
+  --text-primary: var(--plum-900);
+  --text-secondary: var(--ink-500);
+  --text-muted: var(--ink-300);
+  --text-on-dark: var(--beige-50);
+  --text-link: var(--purple-700);
+  --border-subtle: var(--line-200);
+  --border-strong: var(--plum-900);
+  --accent: var(--signal-red);
+  --accent-text: var(--white);
+  --price: var(--plum-900);
+  --price-sale: var(--signal-red);
+  --focus-ring: var(--lavender-500);
+  --success: var(--teal-700);
+  --info: var(--blue-500);
+  --warning: var(--signal-yellow);
+  --danger: var(--signal-red);
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(35, 30, 51, 0.06);
+  --shadow-sm: 0 2px 8px rgba(35, 30, 51, 0.07);
+  --shadow-md: 0 8px 24px rgba(35, 30, 51, 0.09);
+  --shadow-lg: 0 18px 48px rgba(35, 30, 51, 0.12);
+  --shadow-focus: 0 0 0 3px rgba(121, 101, 168, 0.4);
+
+  /* Spacing */
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+  --radius-card: 18px;
+  --radius-button: 999px;
+
+  /* Type */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  --text-3xl: 3rem;
+  --text-4xl: 4rem;
+  --text-5xl: 5.25rem;
+  --weight-regular: 400;
+  --weight-bold: 700;
+  --weight-ui: 500;
+  --leading-tight: 1.08;
+  --leading-snug: 1.2;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.02em;
+  --tracking-caps: 0.08em;
+  --tracking-label: 0.14em;
+
+  /* Borders and layout */
+  --border-width: 1px;
+  --border-width-strong: 1.5px;
+  --container-max: 1280px;
+  --container-narrow: 880px;
+  --gutter: 24px;
+  --gutter-lg: 48px;
+  --section-y: 96px;
+
+  /*
+   * Fonts. Literata and Commissioner come from next/font in layout.tsx (both
+   * variable, so every weight is there). The prototype's Copse logo font is
+   * left out: the logo is an SVG (public/assets/logo-horizontal.svg).
+   */
+  --font-serif: var(--font-literata), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-commissioner), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-serif);
+  --font-body: var(--font-serif);
+  --font-ui: var(--font-sans);
+
+  /*
+   * Older names, kept so pages nobody has restyled yet look the same. Each
+   * points at the prototype token with the same value; the ones with no exact
+   * match keep their old value, with the nearest token named beside it.
+   * Move pages onto the tokens above as they are restyled.
+   */
+  --ink: var(--plum-900);
+  --ink-soft: #5b5668; /* nearest: --ink-500 */
+  --cream: var(--beige-100);
+  --paper: var(--beige-50);
+  --teal: var(--teal-700);
+  --teal-dark: #004d4d; /* nearest: --teal-800 */
   --aqua: #58becc;
-  --sky: #d2e2f1;
-  --lilac: #dcd8e7;
-  --crimson: #d00e40;
-  --line: #e6dcdc;
+  --sky: var(--sky-100);
+  --lilac: #dcd8e7; /* nearest: --lavender-200 */
+  --crimson: var(--signal-red);
+  --line: #e6dcdc; /* nearest: --line-200 */
   --line-strong: #c9bfc4;
 
   --radius-s: 6px;
-  --radius-m: 8px;
-  --radius-l: 12px;
+  --radius-m: var(--radius-sm);
+  --radius-l: var(--radius-md);
   --shadow: 0 1px 2px rgb(35 30 51 / 6%), 0 6px 20px rgb(35 30 51 / 7%);
 
   --page-width: 1200px;
-  --sans: var(--font-commissioner), system-ui, sans-serif;
-  --serif: var(--font-literata), Georgia, serif;
+  --sans: var(--font-sans);
+  --serif: var(--font-serif);
 }
+
+/* Type styles from the prototype. */
+.rr-hero { font-family: var(--font-display); font-size: var(--text-5xl); line-height: var(--leading-tight); font-weight: var(--weight-bold); letter-spacing: var(--tracking-tight); }
+.rr-display { font-family: var(--font-display); font-size: var(--text-4xl); line-height: var(--leading-tight); font-weight: var(--weight-bold); letter-spacing: var(--tracking-tight); }
+.rr-h1 { font-family: var(--font-display); font-size: var(--text-3xl); line-height: var(--leading-tight); font-weight: var(--weight-bold); letter-spacing: var(--tracking-tight); }
+.rr-h2 { font-family: var(--font-display); font-size: var(--text-2xl); line-height: var(--leading-tight); font-weight: var(--weight-bold); letter-spacing: var(--tracking-tight); }
+.rr-h3 { font-family: var(--font-display); font-size: var(--text-xl); line-height: var(--leading-snug); font-weight: var(--weight-bold); letter-spacing: var(--tracking-tight); }
+.rr-h4 { font-family: var(--font-display); font-size: var(--text-lg); line-height: var(--leading-snug); font-weight: var(--weight-regular); }
+.rr-lead { font-family: var(--font-body); font-size: var(--text-md); line-height: var(--leading-relaxed); font-weight: var(--weight-regular); }
+.rr-body { font-family: var(--font-body); font-size: var(--text-base); line-height: var(--leading-relaxed); font-weight: var(--weight-regular); }
+.rr-small { font-family: var(--font-body); font-size: var(--text-sm); line-height: var(--leading-normal); font-weight: var(--weight-regular); }
+.rr-ui { font-family: var(--font-ui); font-size: var(--text-sm); line-height: var(--leading-snug); font-weight: var(--weight-ui); }
+.rr-kicker { font-family: var(--font-ui); font-size: var(--text-xs); line-height: var(--leading-normal); font-weight: var(--weight-ui); letter-spacing: var(--tracking-label); }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }

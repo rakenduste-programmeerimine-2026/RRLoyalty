@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "./Icon";
+import { SiteFooter } from "./SiteFooter";
 import "./Screen.css";
 
 export type ScreenVariant = "plain" | "card" | "mail";
@@ -59,6 +60,7 @@ export function ScreenFrame({
           {footer && <div className="screen__foot">{footer}</div>}
         </main>
       </div>
+      {variant !== "mail" && <SiteFooter />}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AccountMenu } from "./AccountMenu";
 import { Icon } from "./Icon";
+import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import "./AccountShell.css";
 
@@ -13,7 +14,7 @@ type AccountShellProps = {
   children: ReactNode;
 };
 
-/** The site header, the breadcrumb, the account menu and the page content beside it. */
+/** The site header, the breadcrumb, the account menu, the page content beside it and the site footer. */
 export function AccountShell({ current, title = current, children }: AccountShellProps) {
   return (
     <>
@@ -33,6 +34,7 @@ export function AccountShell({ current, title = current, children }: AccountShel
         </nav>
         <main className="main">{children}</main>
       </div>
+      <SiteFooter />
     </>
   );
 }

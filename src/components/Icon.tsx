@@ -30,6 +30,11 @@ const PATHS = {
     </>
   ),
   phone: <><rect x="5" y="2" width="14" height="20" rx="2" /><path d="M12 18h.01" /></>,
+  // The final prototype's site header.
+  globe: <><circle cx="12" cy="12" r="10" /><path d="M2 12h20" /><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20" /></>,
+  pin: <><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></>,
+  down: <path d="m6 9 6 6 6-6" />,
+  tree: <><path d="M12 2 5 12h4l-5 7h16l-5-7h4Z" /><path d="M12 19v3" /></>,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

@@ -2,15 +2,19 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { signOut } from "@/app/logi-sisse/actions";
+import { Icon } from "./Icon";
+import { LogoutButton } from "./LogoutButton";
 
-/** "Mari ▾" in the header: a small menu with "Minu konto" and "Logi välja", which asks first. */
-export function MemberMenu({ name, unread = 0 }: { name: string; unread?: number }) {
+/**
+ * "👤 Mari Maasikas ▾" in the header: a small menu with the member's pages and
+ * "Logi välja", which asks first. Hidden on a phone, where the drawer has them.
+ */
+export function MemberMenu({ name }: { name: string }) {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
 
-  // Close the menu on Escape or a click outside it.
+  // Close the menu on Escape or a click outside it. The logout dialog sits
+  // inside the menu, so a click in the dialog keeps the menu open behind it.
   useEffect(() => {
     if (!open) return;
     const onClick = (event: MouseEvent) => {
@@ -27,39 +31,28 @@ export function MemberMenu({ name, unread = 0 }: { name: string; unread?: number
     };
   }, [open]);
 
+  // Following a link in the menu closes it.
+  const close = () => setOpen(false);
+
   return (
     <div className="member-menu" ref={menu}>
-      <button type="button" className="member-menu__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        Tere, {name}! ▾{unread > 0 && <span className="unread-badge" aria-label={`${unread} lugemata`}>{unread}</span>}
+      <button
+        type="button"
+        className="site-user__link member-menu__toggle"
+        aria-expanded={open}
+        aria-controls="member-menu-list"
+        onClick={() => setOpen(!open)}
+      >
+        <Icon name="user" />
+        <span>{name}</span>
+        <Icon name="down" size={14} />
       </button>
-      {open && (
-        <ul className="member-menu__list">
-          <li><Link href="/konto" onClick={() => setOpen(false)}>Minu konto</Link></li>
-          <li><Link href="/konto/gustavi-rada" onClick={() => setOpen(false)}>Gustavi teekond</Link></li>
-          <li><Link href="/postkast" onClick={() => setOpen(false)}>{unread > 0 ? `Postkast (${unread})` : "Postkast"}</Link></li>
-          <li>
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                dialog.current?.showModal();
-              }}
-            >
-              Logi välja
-            </button>
-          </li>
-        </ul>
-      )}
-      <dialog ref={dialog} className="confirm-dialog" aria-labelledby="logout-title">
-        <h2 id="logout-title">Kas soovid välja logida?</h2>
-        <p>Sinu punktid ja hüved jäävad alles.</p>
-        <form action={signOut} className="confirm-dialog__actions">
-          <button type="button" className="btn btn--ghost" onClick={() => dialog.current?.close()}>
-            Tühista
-          </button>
-          <button type="submit" className="btn">Logi välja</button>
-        </form>
-      </dialog>
+<div id="member-menu-list" className="member-menu__list" hidden={!open}>
+        <Link href="/konto/andmed" onClick={close}>Andmed</Link>
+        <Link href="/konto/gustavi-rada" onClick={close}>Gustavi teekond</Link>
+        <Link href="/postkast" onClick={close}>Postkast</Link>
+        <LogoutButton />
+      </div>
     </div>
   );
 }

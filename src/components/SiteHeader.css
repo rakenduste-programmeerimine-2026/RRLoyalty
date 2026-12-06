@@ -1,106 +1,161 @@
-.site-top { border-bottom: 1px solid var(--line); background: var(--white); }
+/* The site header from the client's final prototype (konto.html). */
+.site-wrap { max-width: var(--page-width); margin: 0 auto; padding: 0 24px; }
+
+/* ---------- Top link bar ---------- */
+.util-bar { border-bottom: 1px solid var(--line-200); font-family: var(--font-body); font-size: 15px; }
+.util-bar__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+  min-height: 40px;
+}
+.util-links { display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px 20px; align-self: stretch; }
+.util-links a,
+.util-links__lang { display: inline-flex; align-items: center; gap: 6px; color: var(--text-primary); text-decoration: none; }
+.util-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.util-links .util-links__sale { padding: 8px 12px; background: var(--signal-red); color: var(--white); }
+
+/* ---------- Logo, search and the member's parts ---------- */
 .site-top__row {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 24px;
-  max-width: var(--page-width);
-  margin: 0 auto;
-  padding: 12px 24px;
+  gap: 16px 40px;
+  padding-top: 28px;
 }
 .site-top__logo { display: block; flex: none; }
-.site-top__logo img { display: block; width: auto; height: 44px; }
+.site-top__logo img { display: block; width: auto; height: 40px; }
 
-.search {
-  display: flex;
-  flex: 1 1 240px;
-  align-items: center;
-  gap: 8px;
-  max-width: 420px;
-  height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--line-strong);
-  border-radius: 22px;
-  color: var(--ink-soft);
-}
-.search:focus-within { border-color: var(--teal); }
+.search { position: relative; flex: 1 1 320px; min-width: 0; color: var(--plum-900); }
 .search input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--ink);
-  font-size: 14px;
+  width: 100%;
+  height: 56px;
+  padding: 0 56px 0 20px;
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
 }
+.search input::placeholder { color: var(--text-secondary); }
+.search input:focus { border-color: var(--lavender-500); outline: 0; box-shadow: var(--shadow-focus); }
+.search .icon { position: absolute; top: 50%; right: 20px; transform: translateY(-50%); pointer-events: none; }
 
-.site-nav { display: flex; flex-wrap: wrap; gap: 4px; }
-.site-nav a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 10px;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-}
-.site-nav a:hover { color: var(--teal); }
-
-.site-user { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.site-user { display: flex; align-items: center; gap: 16px; }
 .site-user__icon,
 .site-user__link {
   position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 44px;
   min-height: 44px;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 500;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
   text-decoration: none;
+  cursor: pointer;
 }
-.site-user__link { padding: 0 10px; }
-.site-user__link--member,
-.site-user__link--sign-in { font-weight: 600; }
 .site-user__icon:hover,
-.site-user__link:hover { color: var(--teal); }
+.site-user__link:hover { color: var(--teal-700); }
 .site-user__badge {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 4px;
+  right: 2px;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 16px;
-  height: 16px;
+  min-width: 18px;
+  height: 18px;
   padding: 0 4px;
   border: 1.5px solid var(--white);
-  border-radius: 8px;
-  background: var(--crimson);
+  border-radius: 9px;
+  background: var(--signal-red);
   color: var(--white);
+  font-family: var(--font-ui);
   font-size: 10px;
   font-weight: 600;
   line-height: 1;
 }
-/* On a wide screen the bag shows its count as text. */
-.site-user__link--bag .site-user__badge { display: none; }
 
+/* "👤 Mari Maasikas ▾" and its menu. */
+.member-menu { position: relative; }
+.member-menu__list {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 4px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 8px;
+  border: 1px solid var(--line-100);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow: var(--shadow-md);
+  font-size: 15px;
+}
+.member-menu__list[hidden] { display: none; }
+.member-menu__list a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.member-menu__list a:hover { background: var(--lavender-50); color: var(--teal-700); }
+.member-menu__list .logout { margin-top: 4px; border-top-color: var(--line-200); font-size: 15px; }
+
+/* ---------- Category row ---------- */
+.cat-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 36px;
+  padding: 28px 0 24px;
+  border-bottom: 1px solid var(--line-200);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+}
+.cat-nav a { display: inline-flex; align-items: center; gap: 4px; color: var(--text-primary); text-decoration: none; }
+.cat-nav a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cat-nav .cat-nav__joulud {
+  margin: -6px -20px -6px 0;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #fbe4e8; /* the prototype's own pink; no token has it */
+  color: var(--signal-red);
+  letter-spacing: 0.02em;
+}
+.cat-nav .cat-nav__epp-maria { gap: 6px; }
+
+@media (max-width: 1000px) {
+  .cat-nav { gap: 8px 20px; }
+  .cat-nav .cat-nav__joulud { margin-right: -8px; }
+}
+
+/* ---------- Phone: the menu button, the logo in the middle, the bell and the bag ---------- */
 @media (max-width: 760px) {
+  .site-top { border-bottom: 1px solid var(--line-200); }
+  .util-bar,
+  .cat-nav,
+  .search,
+  .member-menu { display: none; }
+  .site-wrap { padding: 0; }
   .site-top__row { flex-wrap: nowrap; gap: 4px; height: 56px; padding: 0 8px; }
   .site-top__logo { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
-  .site-top__logo img { height: 40px; }
-  .search,
-  .site-nav,
-  .site-user__link--member,
-  .site-user__bag-text { display: none; }
-  .site-user__link { padding: 0; }
+  .site-top__logo img { height: 28px; }
+  .site-user { gap: 4px; margin-left: auto; }
   .site-user__link--sign-in { padding: 0 8px; font-size: 13px; }
-  .site-user__link--bag .site-user__badge { display: flex; right: 4px; }
-}
-@media (max-width: 380px) {
-  .site-top__logo img { height: 32px; }
 }

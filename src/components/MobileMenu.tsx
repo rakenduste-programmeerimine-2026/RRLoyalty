@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { Icon } from "./Icon";
 import { LogoutButton } from "./LogoutButton";
-import { SHOP_LINKS, shopPath } from "./shop-links";
+import { CATEGORY_LINKS, UTILITY_LINKS, shopPath } from "./shop-links";
 import "./MobileMenu.css";
 
 type MobileMenuProps = {
@@ -58,7 +58,7 @@ export function MobileMenu({ greeting, children }: MobileMenuProps) {
             </div>
             {children}
             <div className="mobile-menu__shop">
-              {SHOP_LINKS.map(({ slug, label }) => (
+              {[...CATEGORY_LINKS, ...UTILITY_LINKS].map(({ slug, label }) => (
                 <Link key={slug} href={shopPath(slug)}>{label}</Link>
               ))}
             </div>

@@ -8,12 +8,14 @@ import { Gustav } from "@/components/Gustav";
 import { Rail } from "@/components/Rail";
 import { getMember } from "@/lib/auth";
 import { getNow } from "@/lib/demo-now";
+import { DEMO_SLIDER_ON, demoPoints } from "@/lib/demo-slider";
 import { HOT_DRINK_STOP } from "@/lib/perks";
 import { qrSvg } from "@/lib/qr";
 import { nextStop, RAIL_END, STOPS } from "@/lib/rail";
 import { formatDate, formatDayMonth, historyLabel, type RailView } from "@/lib/rail-account";
 import { loadRailFromSupabase } from "@/lib/supabase-rail-store";
 import { Celebrations } from "./Celebrations";
+import { DemoSlider } from "./DemoSlider";
 import { PointsReachYou } from "./PointsReachYou";
 import { StopDetail } from "./StopDetail";
 import "./rail-page.css";
@@ -23,7 +25,10 @@ export const metadata: Metadata = { title: "Gustavi teekond · Minu konto" };
 const PATH = "/konto/gustavi-rada";
 const HISTORY_ROWS = 5;
 
-export default function GustavRailPage() {
+// Demo slider (#101): ?p=N previews the page at N points.
+type SearchParams = Promise<{ p?: string | string[] }>;
+
+export default function GustavRailPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <AccountShell current="Gustavi teekond">
       <section className="hero">
@@ -39,13 +44,13 @@ export default function GustavRailPage() {
         <Gustav pose="reaching" alt="Gustav istub ja sirutab käpa üles" className="hero__img" />
       </section>
       <Suspense fallback={<p className="muted" role="status">Laen sinu punkte…</p>}>
-        <RailContent />
+        <RailContent searchParams={searchParams} />
       </Suspense>
     </AccountShell>
   );
 }
 
-async function RailContent() {
+async function RailContent({ searchParams }: { searchParams: SearchParams }) {
   // Points expire by the clock, so this part renders at request time, never prerendered.
   await connection();
   const member = await getMember(PATH);
@@ -58,18 +63,23 @@ async function RailContent() {
     return <LoadError what="Sinu punkte" retry={PATH} />;
   }
 
+  // Demo slider (#101): the points the page shows; the member's own unless ?p= previews others.
+  const preview = DEMO_SLIDER_ON ? demoPoints((await searchParams).p) : null;
+  const points = preview ?? view.lapPoints;
+
   // Until the rail can choose a stop (#97), show the last stop reached, or the first one.
-  const reached = STOPS.filter((stop) => stop.at <= view.lapPoints);
+  const reached = STOPS.filter((stop) => stop.at <= points);
   const stopAt = (reached.at(-1) ?? STOPS[0]).at;
   const perk = view.perks.find((candidate) => candidate.stopAt === stopAt);
   const qr = perk?.code && stopAt === HOT_DRINK_STOP ? await qrSvg(perk.code) : null;
 
   return (
     <>
-      <Stats view={view} />
-      <Rail points={view.lapPoints} />
+      {/* Demo slider (#101): a preview counts the stops it reaches, so the cards match the rail. */}
+      <Stats view={view} points={points} openPerks={preview === null ? view.perks.length : reached.length} />
+      <Rail points={points} />
       <div className="rail-panels">
-        <StopDetail stopAt={stopAt} points={view.lapPoints} perk={perk} qrSvg={qr} />
+        <StopDetail stopAt={stopAt} points={points} perk={perk} qrSvg={qr} preview={preview !== null} />
         <section className="history" aria-labelledby="history-title">
           <div className="history__head">
             <h2 id="history-title">Viimased punktid</h2>
@@ -95,6 +105,8 @@ async function RailContent() {
       </Suspense>
       <PointsReachYou />
       <AllStops />
+      {/* Demo slider (#101). */}
+      {DEMO_SLIDER_ON && <DemoSlider points={points} />}
     </>
   );
 }
@@ -125,19 +137,19 @@ function AllStops() {
   );
 }
 
-/** The four cards under the hero. */
-function Stats({ view }: { view: RailView }) {
-  const next = nextStop(view.lapPoints);
+/** The four cards under the hero. `points` and `openPerks` are the shown values (see the demo slider). */
+function Stats({ view, points, openPerks }: { view: RailView; points: number; openPerks: number }) {
+  const next = nextStop(points);
   return (
     <section className="stats" aria-label="Kokkuvõte">
       <div className="stat stat--dark">
-        <b>{view.lapPoints}</b>
+        <b>{points}</b>
         <span>punkti sel ringil</span>
       </div>
       <div className="stat">
         {next ? (
           <>
-            <b>{next.at - view.lapPoints} p</b>
+            <b>{next.at - points} p</b>
             <span>järgmise peatuseni ({next.at} p)</span>
           </>
         ) : (
@@ -148,7 +160,7 @@ function Stats({ view }: { view: RailView }) {
         )}
       </div>
       <div className="stat">
-        <b>{view.perks.length}</b>
+        <b>{openPerks}</b>
         <span>avatud hüve</span>
       </div>
       <ValidUntil view={view} />

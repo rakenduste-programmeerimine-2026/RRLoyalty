@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { AccountShell } from "@/components/AccountShell";
 import { LoadError } from "@/components/EmptyState";
 import { Gustav } from "@/components/Gustav";
-import { Rail } from "@/components/Rail";
 import { getMember } from "@/lib/auth";
 import { getNow } from "@/lib/demo-now";
 import { DEMO_SLIDER_ON, demoPoints } from "@/lib/demo-slider";
@@ -17,7 +16,7 @@ import { loadRailFromSupabase } from "@/lib/supabase-rail-store";
 import { Celebrations } from "./Celebrations";
 import { DemoSlider } from "./DemoSlider";
 import { PointsReachYou } from "./PointsReachYou";
-import { StopDetail } from "./StopDetail";
+import { RailAndStop } from "./RailAndStop";
 import "./rail-page.css";
 
 export const metadata: Metadata = { title: "Gustavi teekond · Minu konto" };
@@ -67,19 +66,22 @@ async function RailContent({ searchParams }: { searchParams: SearchParams }) {
   const preview = DEMO_SLIDER_ON ? demoPoints((await searchParams).p) : null;
   const points = preview ?? view.lapPoints;
 
-  // Until the rail can choose a stop (#97), show the last stop reached, or the first one.
   const reached = STOPS.filter((stop) => stop.at <= points);
-  const stopAt = (reached.at(-1) ?? STOPS[0]).at;
-  const perk = view.perks.find((candidate) => candidate.stopAt === stopAt);
-  const qr = perk?.code && stopAt === HOT_DRINK_STOP ? await qrSvg(perk.code) : null;
+  // Stop 50 shows its code as a QR code, drawn here so the rail can switch to it at once.
+  const hotDrink = view.perks.find((perk) => perk.stopAt === HOT_DRINK_STOP);
+  const hotDrinkQr = hotDrink?.code ? await qrSvg(hotDrink.code) : null;
 
   return (
     <>
       {/* Demo slider (#101): a preview counts the stops it reaches, so the cards match the rail. */}
       <Stats view={view} points={points} openPerks={preview === null ? view.perks.length : reached.length} />
-      <Rail points={points} />
-      <div className="rail-panels">
-        <StopDetail stopAt={stopAt} points={points} perk={perk} qrSvg={qr} preview={preview !== null} />
+      <RailAndStop
+        points={points}
+        lap={view.lapsCompleted + 1}
+        perks={view.perks}
+        hotDrinkQr={hotDrinkQr}
+        preview={preview !== null}
+      >
         <section className="history" aria-labelledby="history-title">
           <div className="history__head">
             <h2 id="history-title">Viimased punktid</h2>
@@ -99,7 +101,7 @@ async function RailContent({ searchParams }: { searchParams: SearchParams }) {
             </ul>
           )}
         </section>
-      </div>
+      </RailAndStop>
       <Suspense fallback={<p className="muted" role="status">Laen sinu tähtpäevi…</p>}>
         <Celebrations />
       </Suspense>

@@ -100,3 +100,15 @@ export function pointsToNext(points: number, stops: Stop[] = STOPS): number {
 export function railPosition(points: number): number {
   return (Math.min(Math.max(points, 0), RAIL_END) / RAIL_END) * 100;
 }
+
+/** The stop chosen when the page opens: the last one reached, or the first stop when none is. */
+export function defaultStop(points: number, stops: Stop[] = STOPS): number {
+  return (stops.filter((stop) => stop.at <= points).at(-1) ?? stops[0]).at;
+}
+
+/** Gustav's speech bubble once he has sat down. */
+export function bubbleText(points: number, stops: Stop[] = STOPS): string {
+  return nextStop(points, stops)
+    ? `Veel ${pointsToNext(points, stops)} p järgmise peatuseni!`
+    : "Ring läbitud! Teekond algab otsast.";
+}

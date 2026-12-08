@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STOPS, nextStop, pointsToNext, railPosition, stopState } from "./rail";
+import { STOPS, bubbleText, defaultStop, nextStop, pointsToNext, railPosition, stopState } from "./rail";
 
 const stopAt = (at: number) => STOPS.find((stop) => stop.at === at)!;
 
@@ -71,5 +71,27 @@ describe("railPosition", () => {
   it("stays on the rail for out-of-range points", () => {
     expect(railPosition(-5)).toBe(0);
     expect(railPosition(500)).toBe(100);
+  });
+});
+
+describe("defaultStop", () => {
+  it("is the last stop reached", () => {
+    expect(defaultStop(260)).toBe(250);
+    expect(defaultStop(400)).toBe(400);
+  });
+
+  it("is 50 when no stop is reached yet", () => {
+    expect(defaultStop(0)).toBe(50);
+    expect(defaultStop(49)).toBe(50);
+  });
+});
+
+describe("bubbleText", () => {
+  it("counts the points to the next stop", () => {
+    expect(bubbleText(52)).toBe("Veel 48 p järgmise peatuseni!");
+  });
+
+  it("says the lap is done at 400", () => {
+    expect(bubbleText(400)).toBe("Ring läbitud! Teekond algab otsast.");
   });
 });

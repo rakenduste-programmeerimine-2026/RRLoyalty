@@ -1,0 +1,50 @@
+/*
+ * Gustav's walk cycle, from the client's prototype (site.css, "walker v4").
+ * The legs swing at the hip and bend at the knee; the tail sways. One stride is --gw.
+ */
+.walker {
+  --gw: 760ms;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  animation: gw-bob calc(var(--gw) / 2) ease-in-out infinite;
+}
+.walker__far image { filter: brightness(1.6); }
+.walker__far circle { fill: #383050; }
+
+.gw-leg, .gw-j1, .gw-t1, .gw-t2, .gw-t3, .gw-t4, .gw-t5 { transform-box: view-box; }
+.gw-leg { animation: gw-hip var(--gw) linear infinite; }
+.gw-front.gw-leg { animation-name: gw-hip-front; }
+.gw-front .gw-j1 { animation: gw-knee-front var(--gw) linear infinite; }
+.gw-back .gw-j1 { animation: gw-knee-back var(--gw) linear infinite; }
+.gw-b, .gw-c, .gw-b .gw-j1, .gw-c .gw-j1 { animation-delay: calc(var(--gw) / -2); }
+
+.gw-t1 { animation: gw-tail-a 1.6s ease-in-out infinite alternate; }
+.gw-t2 { animation: gw-tail-b 1.6s ease-in-out -0.18s infinite alternate; }
+.gw-t3 { animation: gw-tail-c 1.6s ease-in-out -0.36s infinite alternate; }
+.gw-t4 { animation: gw-tail-d 1.6s ease-in-out -0.54s infinite alternate; }
+.gw-t5 { animation: gw-tail-e 1.6s ease-in-out -0.72s infinite alternate; }
+
+@keyframes gw-hip {
+  0% { transform: rotate(13deg); }
+  60% { transform: rotate(-12deg); animation-timing-function: cubic-bezier(.45, 0, .35, 1); }
+  100% { transform: rotate(13deg); }
+}
+@keyframes gw-hip-front {
+  0%, 100% { transform: translateX(-2px) rotate(22deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  50% { transform: translateX(2px) rotate(-22deg); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+}
+@keyframes gw-knee-front { 0%, 50% { transform: rotate(0deg); } 75% { transform: rotate(-34deg); } 100% { transform: rotate(0deg); } }
+@keyframes gw-knee-back { 0%, 60% { transform: rotate(0deg); } 80% { transform: rotate(-22deg); } 100% { transform: rotate(0deg); } }
+@keyframes gw-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5%); } }
+@keyframes gw-tail-a { from { transform: rotate(-9deg); } to { transform: rotate(11deg); } }
+@keyframes gw-tail-b { from { transform: rotate(-11deg); } to { transform: rotate(13deg); } }
+@keyframes gw-tail-c { from { transform: rotate(-13deg); } to { transform: rotate(15deg); } }
+@keyframes gw-tail-d { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+@keyframes gw-tail-e { from { transform: rotate(-17deg); } to { transform: rotate(19deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .walker, .gw-leg, .gw-j1, .gw-t1, .gw-t2, .gw-t3, .gw-t4, .gw-t5 { animation: none !important; }
+}

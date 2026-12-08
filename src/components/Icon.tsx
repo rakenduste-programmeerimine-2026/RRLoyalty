@@ -35,6 +35,9 @@ const PATHS = {
   pin: <><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></>,
   down: <path d="m6 9 6 6 6-6" />,
   tree: <><path d="M12 2 5 12h4l-5 7h16l-5-7h4Z" /><path d="M12 19v3" /></>,
+  // The final prototype's "Kuidas punktid sinuni jõuavad" tiles (#100); the Wallet-kaart tile uses "phone".
+  idcard: <><rect x="2" y="5" width="20" height="14" rx="2" /><circle cx="8" cy="12" r="2" /><path d="M14 10h4" /><path d="M14 14h4" /></>,
+  hash: <><path d="M4 9h16" /><path d="M4 15h16" /><path d="M10 3 8 21" /><path d="M16 3l-2 18" /></>,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

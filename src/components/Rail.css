@@ -1,146 +1,230 @@
 /*
- * The rail. --pos is Gustav's place on it and --at a stop's place, both 0–1.
+ * "Sinu teekond", after the client's final prototype (.track in site.css).
+ * --pos is the member's place on the rail, --at a stop's place and --walk Gustav's
+ * place (set by Rail.tsx while he walks), all 0–1.
  * Wide screens draw it left to right, phones top to bottom.
  */
 .rail-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 20px 24px;
+  gap: 8px;
+  padding: 32px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-m);
   background: var(--white);
 }
-.rail-card__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
-.rail-card__head h2 { font-size: 20px; }
-.rail-card__head span { color: var(--ink-soft); font-size: 14px; }
-.rail-card__head b { color: var(--ink); }
-
-.rail-scroll { overflow-x: auto; }
-.rail { position: relative; min-width: 760px; height: 196px; margin: 0 48px; }
-.rail__line { position: absolute; top: 99px; right: 0; left: 0; height: 2px; background: var(--lilac); }
-.rail__fill {
+.rail-card__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+.rail-card__head h2 { font-size: 28px; }
+.rail-card__head .muted { margin: 0; font-size: 14px; }
+/* The bubble's text for screen readers; on a phone it also stands in for the bubble. */
+.rail-card__note {
   position: absolute;
-  top: 98px;
-  left: 0;
-  width: calc(var(--pos) * 100%);
-  height: 4px;
-  border-radius: 2px;
-  background: var(--teal);
-}
-.rail__start { position: absolute; top: 94px; left: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--teal); }
-.rail__start-label { position: absolute; top: 122px; left: 0; color: var(--ink-soft); font-size: 12px; transform: translateX(-50%); }
-
-.rail__marker {
-  position: absolute;
-  top: 8px;
-  left: calc(var(--pos) * 100%);
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  transform: translateX(-50%);
-}
-.rail__marker .gustav { width: 46px; }
-.rail__points {
-  padding: 2px 8px;
-  border-radius: 8px;
-  background: var(--ink);
-  color: var(--white);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.4;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
-.rail__pointer { width: 0; height: 0; border: 6px solid transparent; border-top: 7px solid var(--ink); border-bottom: 0; }
 
+.rail-scroll { overflow-x: auto; margin: 0 -8px; padding: 0 8px; }
+.rail { position: relative; min-width: 800px; height: 300px; margin: 0 40px; }
+.rail__line,
+.rail__fill { position: absolute; top: 188px; left: 0; height: 6px; border-radius: 999px; }
+.rail__line { right: 0; background: var(--line-200); }
+.rail__fill { width: calc(var(--pos) * 100%); background: var(--plum-900); transition: width 420ms ease-out; }
+.rail__start {
+  position: absolute;
+  top: 183px;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--plum-900);
+  transform: translateX(-50%);
+}
+.rail__start-label {
+  position: absolute;
+  top: 212px;
+  left: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  transform: translateX(-50%);
+}
+
+/* Speech bubble beside his head: to the right, or to the left near the end. */
+.rail__bubble {
+  position: absolute;
+  top: 26px;
+  left: calc(var(--pos) * 100% + 44px);
+  padding: 10px 16px;
+  border: 1.5px solid var(--plum-900);
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  font-size: 14px;
+  white-space: nowrap;
+  transition: opacity 220ms ease-out;
+}
+.rail__bubble--left { left: calc(var(--pos) * 100% - 44px); transform: translateX(-100%); }
+.rail__bubble.is-hidden { opacity: 0; }
+
+/* Gustav: the sitting drawing and the walker share one frame and one ground line. */
+.rail__gustav {
+  position: absolute;
+  top: 64px;
+  left: calc(var(--walk) * 100%);
+  z-index: 2;
+  width: 120px;
+  height: 106px;
+  margin-left: -60px;
+  pointer-events: none;
+  transition-property: left;
+  transition-timing-function: cubic-bezier(.33, .33, .45, 1);
+}
+.rail__sit {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 120px;
+  height: auto;
+  mix-blend-mode: multiply;
+  transform-origin: 50% 100%;
+  transition: opacity 170ms ease 120ms, transform 220ms ease 120ms;
+}
+.rail__walk {
+  position: absolute;
+  top: 32px;
+  left: 0;
+  width: 120px;
+  opacity: 0;
+  transition: opacity 170ms ease, transform 200ms ease-out;
+}
+/* The drawing faces left; he turns round to walk right. */
+.rail__gustav.is-right .rail__walk { transform: scaleX(-1); }
+
+.rail__gustav.is-walking .rail__sit { opacity: 0; transform: translateY(4px) scale(.97, .92); transition-delay: 0ms; }
+.rail__gustav.is-walking .rail__walk { opacity: 1; transition-delay: 120ms, 0ms; }
+
+/* Sitting down: the walker stops, crouches and fades, and the sitting drawing comes back. */
+.rail__gustav.is-settling .walker {
+  animation-play-state: paused !important;
+  rotate: 11deg;
+  translate: 0 5%;
+  scale: .82 1;
+  transform-origin: 45% 88%;
+  transition: rotate 600ms cubic-bezier(.4, 0, .2, 1), translate 600ms cubic-bezier(.4, 0, .2, 1), scale 600ms cubic-bezier(.4, 0, .2, 1);
+}
+.rail__gustav.is-settling .walker * { animation-play-state: paused !important; }
+.rail__gustav.is-settling .rail__walk { opacity: 0; transition: opacity 380ms cubic-bezier(.4, 0, .6, 1) 400ms, transform 200ms ease-out; }
+.rail__gustav.is-settling .rail__sit {
+  opacity: 1;
+  transform: none;
+  transition: opacity 400ms cubic-bezier(.3, 0, .4, 1) 380ms, transform 620ms cubic-bezier(.2, .7, .3, 1) 360ms;
+}
+
+/* The stops: a numbered button each, with its name and state under it. */
 .stop {
   position: absolute;
-  top: 77px;
+  top: 163px;
   left: calc(var(--at) * 100%);
+  width: 96px;
+  transform: translateX(-50%);
+}
+.stop button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  width: 92px;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   text-align: center;
-  transform: translateX(-50%);
+  cursor: pointer;
 }
 .stop__dot {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 1.5px solid var(--line-strong);
-  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  border: 1.5px solid var(--line-200);
+  border-radius: 999px;
   background: var(--white);
-  color: var(--ink-soft);
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--plum-900);
+  font-size: 15px;
+  font-weight: 500;
+  transition: transform 220ms ease-out, box-shadow 220ms ease-out;
 }
-.stop--open .stop__dot { border-color: var(--teal); background: var(--teal); color: var(--white); font-weight: 700; }
-.stop--next .stop__dot { border: 2px dashed var(--crimson); color: var(--ink); font-weight: 700; }
-.stop__text { display: flex; flex-direction: column; gap: 6px; }
-.stop__label { color: var(--ink-soft); font-size: 12px; line-height: 1.3; }
-.stop--open .stop__label,
-.stop--next .stop__label { color: var(--ink); font-weight: 600; }
-.stop__state { color: var(--crimson); font-size: 11px; font-weight: 600; }
-.stop--open .stop__state { color: var(--teal); }
-.stop__state-phone,
-.stop__left { display: none; }
+.stop button:hover .stop__dot { transform: translateY(-2px); }
+.stop button:focus-visible { outline: none; }
+.stop button:focus-visible .stop__dot { outline: 2px solid var(--teal); outline-offset: 3px; }
+.stop--open .stop__dot { border-color: var(--plum-900); background: var(--plum-900); color: var(--beige-50); }
+.stop--next .stop__dot { border: 2px dashed var(--lavender-500); }
+.stop--selected .stop__dot { box-shadow: 0 0 0 4px var(--beige-50), 0 0 0 6px var(--lavender-500); }
+.stop__text { display: flex; flex-direction: column; gap: 10px; }
+.stop__label { font-size: 12px; line-height: 1.3; }
+.stop__state { min-height: 15px; color: var(--purple-700); font-size: 12px; font-weight: 500; }
+.stop--open .stop__state { color: var(--teal-700); }
 
-@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
-  .rail__fill { animation: rail-fill 0.8s ease-out backwards; }
-  .rail__marker { animation: rail-walk 0.8s ease-out backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .rail__gustav,
+  .rail__fill,
+  .rail__bubble,
+  .stop__dot { transition: none !important; }
 }
-@keyframes rail-fill { from { width: 0; } }
-@keyframes rail-walk { from { left: 0; } }
 
 @media (max-width: 760px) {
-  .rail-card { gap: 8px; padding: 0; border: 0; background: none; }
-  .rail-card__head h2 { font-size: 18px; }
-  .rail-scroll { overflow: visible; }
+  .rail-card { padding: 24px 16px; }
+  .rail-card__head h2 { font-size: 22px; }
+  .rail-card__note:not(:empty) {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 4px 0 0;
+    padding: 8px 14px;
+    border: 1.5px solid var(--plum-900);
+    border-radius: 14px;
+    background: var(--white);
+    clip-path: none;
+    font-size: 14px;
+    white-space: normal;
+  }
+  .rail__bubble { display: none; }
+  .rail-scroll { overflow: visible; margin: 0; padding: 0; }
 
   /* Each stop is a 64px row. The line runs from the Start row's middle to the last stop's. */
   .rail { min-width: 0; height: auto; margin: 0; padding: 64px 0 0 64px; }
-  .rail__line { top: 32px; right: auto; left: 85px; width: 2px; height: 512px; }
-  .rail__fill { top: 32px; left: 84px; width: 4px; height: calc(var(--pos) * 512px); }
-  .rail__start { top: 26px; left: 80px; }
-  .rail__start-label { top: 32px; left: 122px; font-size: 13px; transform: translateY(-50%); }
+  .rail__line { top: 32px; right: auto; left: 85px; width: 6px; height: 512px; }
+  .rail__fill { top: 32px; left: 85px; width: 6px; height: calc(var(--pos) * 512px); transition-property: height; }
+  .rail__start { top: 24px; left: 88px; }
+  .rail__start-label { top: 32px; left: 128px; font-size: 13px; transform: translateY(-50%); }
 
-  .rail__marker {
-    top: calc(32px + var(--pos) * 512px);
+  /* Gustav walks down the left side, level with the place he has reached. */
+  .rail__gustav {
+    top: calc(32px + var(--walk) * 512px);
     left: 0;
-    display: grid;
-    grid-template-columns: auto auto;
-    align-items: center;
-    justify-items: center;
-    column-gap: 2px;
-    transform: translateY(-50%);
+    width: 60px;
+    height: 54px;
+    margin: -38px 0 0;
+    transition-property: top;
   }
-  .rail__marker .gustav { grid-area: 1 / 1; }
-  .rail__points { grid-area: 2 / 1; padding: 2px 6px; }
-  .rail__pointer { grid-area: 1 / 2 / 3 / 3; border: 6px solid transparent; border-right: 0; border-left: 7px solid var(--ink); }
+  .rail__sit,
+  .rail__walk { width: 60px; }
+  .rail__sit { top: 10px; }
+  .rail__walk { top: 16px; }
 
   /* Positioned, so the stops paint above the line and their circles cover it. */
   .rail__stops { position: relative; }
-  .stop { position: static; flex-direction: row; gap: 14px; width: auto; height: 64px; text-align: left; transform: none; }
-  .stop__text { flex: 1; gap: 0; }
+  .stop { position: static; width: auto; height: 64px; transform: none; }
+  .stop button { flex-direction: row; gap: 14px; height: 100%; text-align: left; }
+  .stop__dot { width: 48px; height: 48px; }
+  .stop--selected .stop__dot { box-shadow: 0 0 0 3px var(--beige-50), 0 0 0 5px var(--lavender-500); }
+  .stop__text { flex: 1; gap: 2px; }
   .stop__label { font-size: 14px; }
-  .stop__state { color: var(--ink-soft); font-size: 12px; font-weight: 400; }
-  .stop__state-wide { display: none; }
-  .stop__state-phone { display: inline; }
-  .stop__left {
-    display: block;
-    padding: 6px 10px;
-    border: 1px solid var(--crimson);
-    border-radius: 12px;
-    color: var(--crimson);
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-  }
+  .stop__state { min-height: 0; }
 }

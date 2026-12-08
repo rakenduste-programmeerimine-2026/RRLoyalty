@@ -13,6 +13,8 @@ import { qrSvg } from "@/lib/qr";
 import { nextStop, RAIL_END, STOPS } from "@/lib/rail";
 import { formatDate, formatDayMonth, historyLabel, type RailView } from "@/lib/rail-account";
 import { loadRailFromSupabase } from "@/lib/supabase-rail-store";
+import { Celebrations } from "./Celebrations";
+import { PointsReachYou } from "./PointsReachYou";
 import { StopDetail } from "./StopDetail";
 import "./rail-page.css";
 
@@ -88,6 +90,10 @@ async function RailContent() {
           )}
         </section>
       </div>
+      <Suspense fallback={<p className="muted" role="status">Laen sinu tähtpäevi…</p>}>
+        <Celebrations />
+      </Suspense>
+      <PointsReachYou />
       <AllStops />
     </>
   );

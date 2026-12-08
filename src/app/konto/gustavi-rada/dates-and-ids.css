@@ -1,0 +1,36 @@
+/* "Sinu tähtpäevad" and "Kuidas punktid sinuni jõuavad" (#100), after the client's final prototype. */
+.dates-section { display: flex; flex-direction: column; gap: 16px; }
+.dates-section > h2,
+.ids h2 { font-size: 28px; }
+
+.dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.date-card { display: flex; flex-direction: column; gap: 12px; padding: 32px; border-radius: var(--radius-card); }
+.date-card--birthday { background: var(--pink-50); }
+.date-card--name-day { background: var(--yellow-100); }
+.date-card__kicker { color: var(--text-secondary); font: 500 12px/1.5 var(--font-ui); letter-spacing: 0.14em; text-transform: uppercase; }
+.date-card h3 { font-size: 22px; }
+.date-card p { font-size: 15px; }
+.date-card .textlink { align-self: flex-start; }
+
+.ids {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px 40px;
+  padding: 32px;
+  border: 1px solid var(--line-100);
+  border-radius: var(--radius-card);
+  background: var(--white);
+  box-shadow: var(--shadow-xs);
+}
+.ids__text { display: flex; flex: 1 1 420px; flex-direction: column; gap: 16px; min-width: 0; }
+.ids__ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.ids__ways li { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 12px; background: var(--lavender-50); }
+.ids__ways b { font-size: 15px; }
+.ids__ways span { color: var(--text-secondary); font-size: 14px; }
+.ids__cat { width: 220px; height: auto; margin: 0 auto; }
+
+@media (max-width: 760px) {
+  .date-card,
+  .ids { padding: 24px; }
+}

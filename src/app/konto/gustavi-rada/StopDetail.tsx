@@ -24,10 +24,12 @@ type StopDetailProps = {
   perk?: PerkView;
   /** The perk's code as a QR code (stop 50), drawn on the server. */
   qrSvg?: string | null;
+  /** Demo slider (#101): `points` is a preview, so a stop reached only there has no perk yet. */
+  preview?: boolean;
 };
 
 /** The stop chosen on the rail: its texts, and the action that fits it once it is reached. */
-export function StopDetail({ stopAt, points, perk, qrSvg }: StopDetailProps) {
+export function StopDetail({ stopAt, points, perk, qrSvg, preview = false }: StopDetailProps) {
   const stop = STOPS.find((candidate) => candidate.at === stopAt);
   if (!stop) return null;
 
@@ -49,7 +51,10 @@ export function StopDetail({ stopAt, points, perk, qrSvg }: StopDetailProps) {
         <div><dt>Kus</dt><dd>{stop.where}</dd></div>
         <div><dt>Kuidas</dt><dd>{stop.how}</dd></div>
       </dl>
-      {reached ? (
+      {reached && preview && !perk ? (
+        // Demo slider (#101).
+        <p className="stop-detail__note">Eelvaade: selle peatuse hüve avaneb, kui sul on päriselt {stop.at} punkti.</p>
+      ) : reached ? (
         <Action stopAt={stop.at} type={stop.type} perk={perk} qrSvg={qrSvg} />
       ) : (
         <p className="stop-detail__note">

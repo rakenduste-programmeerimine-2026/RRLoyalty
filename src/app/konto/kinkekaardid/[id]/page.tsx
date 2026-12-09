@@ -42,6 +42,9 @@ async function GiftCardDetails({ params }: { params: Params }) {
   }
   if (!card) notFound();
 
+  const used = card.redeemedAt !== null;
+  const expired = !used && card.validUntil <= (await getNow());
+
   return (
     <Screen
       title={TITLE}
@@ -51,8 +54,8 @@ async function GiftCardDetails({ params }: { params: Params }) {
       footer={
         <>
           <Link className="btn btn--ghost" href="/konto/gustavi-rada">Tagasi teekonnale</Link>
-          {/* Simulated in the prototype: it only shows the message (docs/program-rules.md). */}
-          <NotWiredButton message="Kinkekaart lisatud walletisse">Lisa walletisse</NotWiredButton>
+          {/* Simulated in the prototype: it only shows the message (docs/program-rules.md). A used or expired card can't be added. */}
+          {!used && !expired && <NotWiredButton message="Kinkekaart lisatud walletisse">Lisa walletisse</NotWiredButton>}
         </>
       }
     >
@@ -61,8 +64,8 @@ async function GiftCardDetails({ params }: { params: Params }) {
         code={card.code}
         validUntil={formatDate(card.validUntil)}
         qrSvg={await qrSvg(card.code)}
-        used={card.redeemedAt !== null}
-        expired={card.redeemedAt === null && card.validUntil <= (await getNow())}
+        used={used}
+        expired={expired}
       />
     </Screen>
   );

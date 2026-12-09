@@ -6,6 +6,7 @@
 
 import {
   GiftCardCodeTakenError,
+  type DonateCardWrite,
   type Perk,
   type PerkStore,
   type PrizeWrite,
@@ -68,6 +69,20 @@ export class MemoryPerkStore implements PerkStore {
       perk.giftCard = { ...write.giftCard! };
       this.giftCards.push({ memberId, perkId: perk.id, ...write.giftCard!, createdAt: write.at });
     }
+    return true;
+  }
+
+  async donateGiftCard(memberId: string, write: DonateCardWrite): Promise<boolean> {
+    const perk = this.perks.find((row) => row.id === write.perkId && row.memberId === memberId);
+    const card = this.giftCards.find((row) => row.perkId === write.perkId);
+    if (!perk || !card || perk.source !== "rail" || perk.choice !== "gift_card" || perk.redeemedAt) return false;
+    if (card.validUntil <= write.at) return false;
+
+    perk.choice = "donation";
+    perk.redeemedAt = write.at;
+    perk.giftCard = null;
+    this.giftCards = this.giftCards.filter((row) => row !== card);
+    this.donations.push({ memberId, perkId: perk.id, school: write.place, createdAt: write.at });
     return true;
   }
 

@@ -9,6 +9,7 @@ import { ShopError, ShopLoading } from "@/components/ShopError";
 import { getMember } from "@/lib/auth";
 import { getNow } from "@/lib/demo-now";
 import type { GiftCardRow } from "@/lib/gift-cards";
+import { perkKind } from "@/lib/perks";
 import { qrSvg } from "@/lib/qr";
 import { formatDate } from "@/lib/rail-account";
 import { loadGiftCard } from "@/lib/supabase-gift-cards";
@@ -66,6 +67,7 @@ async function GiftCardDetails({ params }: { params: Params }) {
         qrSvg={await qrSvg(card.code)}
         used={used}
         expired={expired}
+        canDonate={!used && !expired && perkKind({ source: "rail", stopAt: card.stopAt }) === "prize"}
       />
     </Screen>
   );

@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import { buyUpTo } from "./demo";
 
 test.describe.serial("prize stops", () => {
-  test("at 100 points the member chooses the gift card and gets a QR code", async ({ page }) => {
+  test("at 100 points the member chooses the gift card, gets a QR code and can still donate it", async ({ page }) => {
     await buyUpTo(page, 100);
 
     await page.goto("/konto/gustavi-rada/tasu");
@@ -14,6 +14,7 @@ test.describe.serial("prize stops", () => {
     await page.getByRole("button", { name: "Kinnita valik" }).click();
 
     await expect(page).toHaveURL(/\/konto\/kinkekaardid\/\d+$/);
+    const cardUrl = page.url();
     await expect(page.getByRole("heading", { name: "5 € kinkekaart on sinu!" })).toBeVisible();
     await expect(page.getByRole("img", { name: /QR-kood: GUSTAV-/ })).toBeVisible();
 
@@ -23,6 +24,16 @@ test.describe.serial("prize stops", () => {
     await page.goto("/konto/wallet-kaart");
     await expect(page.getByRole("heading", { name: "Kinkekaardid walletis" })).toBeVisible();
     await expect(page.getByRole("img", { name: /QR-kood: GUSTAV-/ }).first()).toBeVisible();
+
+    // The card is unused, so it can still go to a donation place; it then leaves the wallet.
+    await page.goto(cardUrl);
+    await page.getByRole("button", { name: "Anneta 5 €" }).click();
+    await page.getByLabel(/\[ANNETUSKOHT 3\]/).check();
+    await page.getByRole("button", { name: "Kinnita annetus" }).click();
+    await expect(page).toHaveURL(/\/konto\/gustavi-rada\/annetus\?koht=3$/);
+    await expect(page.getByRole("heading", { name: "Aitäh!" })).toBeVisible();
+    await page.goto("/konto/wallet-kaart");
+    await expect(page.getByRole("heading", { name: "Kinkekaardid walletis" })).toHaveCount(0);
 
     // The prize is used up: choosing again isn't offered.
     await page.goto("/konto/gustavi-rada/tasu");
@@ -47,4 +58,5 @@ test.describe.serial("prize stops", () => {
     await expect(page.getByText("Kokku annetatud").filter({ visible: true })).toBeVisible();
     await expect(page.getByText("[ANNETUSKOHT 2]").filter({ visible: true }).first()).toBeVisible();
   });
+
 });

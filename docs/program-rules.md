@@ -36,6 +36,7 @@ The agreed rules for the prototype. When the code or an issue disagrees with thi
   - The 150 app month lasts 30 days.
   - The 250 double-points day must be activated within 30 days. It then lasts 24 h, and every euro paid in that time earns 2 points.
 - Prize choice: the member has 3 days to choose a 5 € gift card or a donation. With no choice, they get the gift card automatically.
+- A gift card from a prize stop can still be given to a donation place while it is unused and valid: "Anneta 5 €" on the card turns it into a donation, spends the perk and removes the card (the owner's decision, 2026-12-09). Birthday cards have no such option.
 - Gift cards are shown with a QR code, and the wireframe condition is a purchase from 20 €.
 - A donation goes to one of 3 donation places that the member picks. They are placeholders (`[ANNETUSKOHT 1–3]`) until the client names them.
 - App perks and the birthday card are shown as a code only. Nothing happens in a real app.

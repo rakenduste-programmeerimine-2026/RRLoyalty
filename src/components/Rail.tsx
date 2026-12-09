@@ -39,7 +39,7 @@ type RailProps = {
  */
 export function Rail({ points, lap = 1, selected, onSelect }: RailProps) {
   const reduceMotion = useReducedMotion();
-  const { phase, facingRight, markerRef, railRef } = useWalk(fraction(points), reduceMotion);
+  const { phase, facingRight, goingUp, markerRef, railRef } = useWalk(fraction(points), reduceMotion);
   // With "reduce motion" on he is never animated: he sits at his place from the start.
   const shown: Phase = reduceMotion ? "sitting" : phase;
   const seated = shown === "settling" || shown === "sitting";
@@ -74,7 +74,7 @@ export function Rail({ points, lap = 1, selected, onSelect }: RailProps) {
         </div>
         <div
           ref={markerRef}
-          className={`rail__gustav is-${shown}${facingRight ? " is-right" : ""}`}
+          className={`rail__gustav is-${shown}${facingRight ? " is-right" : ""}${goingUp ? " is-up" : ""}`}
           style={{ "--walk": reduceMotion ? pos : 0 } as CSSProperties}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- a small SVG that changes places with the walker */}
@@ -144,6 +144,8 @@ function useWalk(target: number, reduceMotion: boolean) {
   const firstWalk = useRef(true);
   const [phase, setPhase] = useState<Phase>("start");
   const [facingRight, setFacingRight] = useState(false);
+  /** On the top-to-bottom rail: walking up, not down. */
+  const [goingUp, setGoingUp] = useState(false);
 
   useEffect(() => {
     const marker = markerRef.current;
@@ -175,6 +177,7 @@ function useWalk(target: number, reduceMotion: boolean) {
       marker.style.transitionDuration = `${ms}ms`;
       marker.style.setProperty("--walk", String(target));
       setFacingRight(!phone && distance > 0);
+      setGoingUp(phone && distance < 0);
       setPhase("walking");
 
       timers.push(
@@ -192,5 +195,5 @@ function useWalk(target: number, reduceMotion: boolean) {
     };
   }, [target, reduceMotion]);
 
-  return { phase, facingRight, markerRef, railRef };
+  return { phase, facingRight, goingUp, markerRef, railRef };
 }

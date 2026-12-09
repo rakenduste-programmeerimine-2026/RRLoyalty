@@ -214,6 +214,11 @@
   .rail__walk { width: 60px; }
   .rail__sit { top: 10px; }
   .rail__walk { top: 16px; }
+  /* He walks along the line, not across it: head down, or head up when he walks back. His feet stay on the line's side. */
+  .rail__gustav.is-walking .rail__walk,
+  .rail__gustav.is-settling .rail__walk { transform: translateX(12px) rotate(-90deg); }
+  .rail__gustav.is-walking.is-up .rail__walk,
+  .rail__gustav.is-settling.is-up .rail__walk { transform: translateX(12px) rotate(-90deg) scaleX(-1); }
 
   /* Positioned, so the stops paint above the line and their circles cover it. */
   .rail__stops { position: relative; }

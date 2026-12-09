@@ -26,8 +26,7 @@
   white-space: nowrap;
 }
 
-.rail-scroll { overflow-x: auto; margin: 0 -8px; padding: 0 8px; }
-.rail { position: relative; min-width: 800px; height: 300px; margin: 0 40px; }
+.rail { position: relative; height: 300px; margin: 0 40px; container-type: inline-size; }
 .rail__line,
 .rail__fill { position: absolute; top: 188px; left: 0; height: 6px; border-radius: 999px; }
 .rail__line { right: 0; background: var(--line-200); }
@@ -128,7 +127,7 @@
   position: absolute;
   top: 163px;
   left: calc(var(--at) * 100%);
-  width: 96px;
+  width: clamp(72px, calc(100cqw / 8.4), 96px);
   transform: translateX(-50%);
 }
 .stop button {
@@ -178,9 +177,8 @@
   .stop__dot { transition: none !important; }
 }
 
-@media (max-width: 760px) {
-  .rail-card { padding: 24px 16px; }
-  .rail-card__head h2 { font-size: 22px; }
+/* Under 1100px the rail runs top to bottom, so it never needs to scroll sideways. */
+@media (max-width: 1100px) {
   .rail-card__note:not(:empty) {
     position: static;
     width: auto;
@@ -195,7 +193,6 @@
     white-space: normal;
   }
   .rail__bubble { display: none; }
-  .rail-scroll { overflow: visible; margin: 0; padding: 0; }
 
   /* Each stop is a 64px row. The line runs from the Start row's middle to the last stop's. */
   .rail { min-width: 0; height: auto; margin: 0; padding: 64px 0 0 64px; }
@@ -227,4 +224,9 @@
   .stop__text { flex: 1; gap: 2px; }
   .stop__label { font-size: 14px; }
   .stop__state { min-height: 0; }
+}
+
+@media (max-width: 760px) {
+  .rail-card { padding: 24px 16px; }
+  .rail-card__head h2 { font-size: 22px; }
 }

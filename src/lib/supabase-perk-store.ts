@@ -7,10 +7,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   GiftCardCodeTakenError,
   choosePrize,
+  donateGiftCard,
   redeemPerk,
   settleUnclaimedPrizes,
   type AutoGiftCard,
   type ChoosePrizeResult,
+  type DonateCardResult,
+  type DonateCardWrite,
   type Perk,
   type PerkChoice,
   type PerkStore,
@@ -111,6 +114,17 @@ export class SupabasePerkStore implements PerkStore {
     return data === true;
   }
 
+  async donateGiftCard(memberId: string, write: DonateCardWrite): Promise<boolean> {
+    const { data, error } = await this.db.rpc("donate_gift_card", {
+      p_member_id: memberId,
+      p_perk_id: write.perkId,
+      p_at: write.at.toISOString(),
+      p_school: write.place,
+    });
+    if (error) throw new Error(`Could not donate the gift card: ${error.message}`);
+    return data === true;
+  }
+
   async markRedeemed(memberId: string, write: RedeemWrite): Promise<boolean> {
     const { data, error } = await this.db.rpc("redeem_perk", {
       p_member_id: memberId,
@@ -140,6 +154,16 @@ export function choosePrizeInSupabase(
   now = new Date(),
 ): Promise<ChoosePrizeResult> {
   return choosePrize(store(), { memberId, perkId, choice, placeId, now });
+}
+
+/** "Anneta 5 €" on a gift card: the unused card becomes a donation to placeId. */
+export function donateGiftCardInSupabase(
+  memberId: string,
+  perkId: number,
+  placeId: unknown,
+  now = new Date(),
+): Promise<DonateCardResult> {
+  return donateGiftCard(store(), { memberId, perkId, placeId, now });
 }
 
 /** "Märgi kasutatuks". */

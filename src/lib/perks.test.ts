@@ -5,6 +5,7 @@ import { MemoryPerkStore } from "./memory-perk-store";
 import {
   appPerkCode,
   choosePrize,
+  donateGiftCard,
   giftCardCode,
   hotDrinkCode,
   openingCode,
@@ -407,5 +408,59 @@ describe("perks survive a lap reset and point expiry", () => {
 
     // 100, 200 and 300 opened on day 0, and 400, reached on day 1, whose 3 days ended on day 4.
     expect(given.map((card) => card.perkId)).toHaveLength(4);
+  });
+});
+
+describe("donateGiftCard", () => {
+  const prizeWithCard = async () => {
+    const perk = railPerk(100);
+    await choosePrize(store, { memberId, perkId: perk.id, choice: "gift_card", now: days(1), newCode });
+    return perk;
+  };
+
+  it("turns an unused gift card into a donation: the perk is spent and the card removed", async () => {
+    const perk = await prizeWithCard();
+    expect(await donateGiftCard(store, { memberId, perkId: perk.id, placeId: "2", now: days(5) })).toEqual({
+      status: "donated",
+      place: "[ANNETUSKOHT 2]",
+    });
+    expect(store.perks[0]).toMatchObject({ choice: "donation", redeemedAt: days(5), giftCard: null });
+    expect(store.giftCards).toEqual([]);
+    expect(store.donations).toEqual([{ memberId, perkId: perk.id, school: "[ANNETUSKOHT 2]", createdAt: days(5) }]);
+  });
+
+  it("works on the gift card given automatically after 3 days", async () => {
+    const perk = railPerk(200);
+    await settleUnclaimedPrizes(store, { memberId, now: days(4), newCode });
+    expect(await donateGiftCard(store, { memberId, perkId: perk.id, placeId: "1", now: days(4) })).toMatchObject({ status: "donated" });
+  });
+
+  it("is refused a second time", async () => {
+    const perk = await prizeWithCard();
+    await donateGiftCard(store, { memberId, perkId: perk.id, placeId: "1", now: days(5) });
+    expect(await donateGiftCard(store, { memberId, perkId: perk.id, placeId: "1", now: days(5) })).toEqual({ status: "already_chosen" });
+    expect(store.donations).toHaveLength(1);
+  });
+
+  it("is refused once the card was used or has expired", async () => {
+    const used = await prizeWithCard();
+    await redeemPerk(store, { memberId, perkId: used.id, now: days(5) });
+    expect(await donateGiftCard(store, { memberId, perkId: used.id, placeId: "1", now: days(6) })).toEqual({ status: "already_used" });
+
+    const expired = railPerk(300);
+    await choosePrize(store, { memberId, perkId: expired.id, choice: "gift_card", now: days(1), newCode });
+    expect(await donateGiftCard(store, { memberId, perkId: expired.id, placeId: "1", now: days(62) })).toEqual({ status: "expired" });
+  });
+
+  it("is refused without a valid place, before a gift card was chosen, and for other perks", async () => {
+    const perk = await prizeWithCard();
+    expect(await donateGiftCard(store, { memberId, perkId: perk.id, placeId: "9", now: days(5) })).toEqual({ status: "choose_place" });
+
+    const unchosen = railPerk(400);
+    expect(await donateGiftCard(store, { memberId, perkId: unchosen.id, placeId: "1", now: days(1) })).toEqual({ status: "choose_first" });
+
+    const drink = railPerk(50);
+    expect(await donateGiftCard(store, { memberId, perkId: drink.id, placeId: "1", now: days(1) })).toEqual({ status: "not_a_prize" });
+    expect(await donateGiftCard(store, { memberId: "someone-else", perkId: perk.id, placeId: "1", now: days(5) })).toEqual({ status: "not_found" });
   });
 });

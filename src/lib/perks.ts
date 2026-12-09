@@ -95,6 +95,14 @@ export type PrizeWrite = {
   place: string | null;
 };
 
+/** Turns an unused gift card into a donation: the perk is spent and the card removed. */
+export type DonateCardWrite = {
+  perkId: number;
+  at: Date;
+  /** The donation place's name, from DONATION_PLACES. Saved in donations.school. */
+  place: string;
+};
+
 /** Spends a perk: sets redeemed_at. */
 export type RedeemWrite = {
   perkId: number;
@@ -197,6 +205,20 @@ export function redeemWrite(perk: Perk, now: Date): RedeemWrite | PerkRefusal {
   return { perkId: perk.id, at: now };
 }
 
+/**
+ * The member gives a prize-stop gift card they haven't used to a donation place instead.
+ * The card must still be valid, so a used or expired one is refused.
+ */
+export function donateCardWrite(perk: Perk, now: Date, placeId: unknown): DonateCardWrite | PerkRefusal {
+  if (perkKind(perk) !== "prize") return "not_a_prize";
+  if (perk.redeemedAt) return perk.choice === "donation" ? "already_chosen" : "already_used";
+  if (perk.choice !== "gift_card") return "choose_first";
+  if (perkStatus(perk, now) !== "available") return "expired";
+  const place = donationPlace(placeId);
+  if (!place) return "choose_place";
+  return { perkId: perk.id, at: now, place: place.name };
+}
+
 /** What perk redemption needs from the database. The Supabase version is in supabase-perk-store.ts. */
 export interface PerkStore {
   /** The member's perk, or null when it doesn't exist or belongs to someone else. */
@@ -209,6 +231,11 @@ export interface PerkStore {
    * Throws GiftCardCodeTakenError when the gift card code is already in use.
    */
   givePrize(memberId: string, write: PrizeWrite): Promise<boolean>;
+  /**
+   * Turns the perk's unused, valid gift card into a donation, all or nothing. Returns false
+   * when the perk was already spent, was not a gift card, or the card had expired.
+   */
+  donateGiftCard(memberId: string, write: DonateCardWrite): Promise<boolean>;
   /** Spends the perk, only while redeemed_at is empty. Returns false when it was already spent. */
   markRedeemed(memberId: string, write: RedeemWrite): Promise<boolean>;
 }
@@ -301,4 +328,21 @@ export async function redeemPerk(
 
   if (!(await store.markRedeemed(memberId, write))) return { status: "already_used" };
   return { status: "redeemed", perkId: write.perkId };
+}
+
+export type DonateCardResult = { status: "donated"; place: string } | { status: PerkRefusal };
+
+/** "Anneta 5 €" on a gift card. Safe to send twice: the second is refused. */
+export async function donateGiftCard(
+  store: PerkStore,
+  { memberId, perkId, placeId, now }: { memberId: string; perkId: number; placeId: unknown; now: Date },
+): Promise<DonateCardResult> {
+  const perk = await store.perk(memberId, perkId);
+  if (!perk) return { status: "not_found" };
+
+  const write = donateCardWrite(perk, now, placeId);
+  if (typeof write === "string") return { status: write };
+
+  if (!(await store.donateGiftCard(memberId, write))) return { status: "already_used" };
+  return { status: "donated", place: write.place };
 }

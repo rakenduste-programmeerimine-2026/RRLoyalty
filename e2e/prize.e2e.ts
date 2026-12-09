@@ -47,4 +47,20 @@ test.describe.serial("prize stops", () => {
     await expect(page.getByText("Kokku annetatud").filter({ visible: true })).toBeVisible();
     await expect(page.getByText("[ANNETUSKOHT 2]").filter({ visible: true }).first()).toBeVisible();
   });
+
+  test("an unused gift card from a prize stop can still be donated", async ({ page }) => {
+    await buyUpTo(page, 300);
+
+    await page.goto("/konto/gustavi-rada/tasu");
+    await page.getByLabel(/5 € kinkekaart/).check();
+    await page.getByRole("button", { name: "Kinnita valik" }).click();
+    await expect(page).toHaveURL(/\/konto\/kinkekaardid\/\d+$/);
+
+    await page.getByRole("button", { name: "Anneta 5 €" }).click();
+    await page.getByLabel(/\[ANNETUSKOHT 3\]/).check();
+    await page.getByRole("button", { name: "Kinnita annetus" }).click();
+
+    await expect(page).toHaveURL(/\/konto\/gustavi-rada\/annetus\?koht=3$/);
+    await expect(page.getByRole("heading", { name: "Aitäh!" })).toBeVisible();
+  });
 });

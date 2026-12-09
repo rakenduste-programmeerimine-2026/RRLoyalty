@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { redeemPerkAction } from "@/app/konto/gustavi-rada/actions";
+import { useActionState, useState, useTransition } from "react";
+import { donateGiftCardAction, redeemPerkAction, type PerkActionState } from "@/app/konto/gustavi-rada/actions";
+import "@/app/konto/gustavi-rada/tasu/prize.css";
+import { DONATION_PLACES } from "@/lib/donations";
 import { QrCode } from "./QrCode";
 
 type GiftCardPerkProps = {
@@ -12,9 +14,11 @@ type GiftCardPerkProps = {
   qrSvg: string;
   used: boolean;
   expired: boolean;
+  /** A card from a prize stop that can still be used can be given to a donation place instead. */
+  canDonate: boolean;
 };
 
-export function GiftCardPerk({ perkId, code, validUntil, qrSvg, used, expired }: GiftCardPerkProps) {
+export function GiftCardPerk({ perkId, code, validUntil, qrSvg, used, expired, canDonate }: GiftCardPerkProps) {
   const [confirming, setConfirming] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string>();
@@ -62,6 +66,7 @@ export function GiftCardPerk({ perkId, code, validUntil, qrSvg, used, expired }:
       <p className="muted small">
         Kehtib kuni {validUntil} · ostul alates 20 € · kaupluses näita QR-koodi.
       </p>
+      {canDonate && <DonateOption perkId={perkId} />}
       {error && <p className="form-error" role="alert">{error}</p>}
       {confirming ? (
         <div className="confirm" role="group" aria-label="Kinnita kasutamine">
@@ -77,5 +82,43 @@ export function GiftCardPerk({ perkId, code, validUntil, qrSvg, used, expired }:
         </button>
       )}
     </>
+  );
+}
+
+/** "Anneta 5 €": the card's 5 € goes to one of the 3 donation places instead. */
+function DonateOption({ perkId }: { perkId: number }) {
+  const [open, setOpen] = useState(false);
+  const [state, action, pending] = useActionState<PerkActionState, FormData>(
+    donateGiftCardAction.bind(null, perkId),
+    undefined,
+  );
+
+  if (!open) {
+    return (
+      <button type="button" className="btn btn--ghost btn--small btn--auto" onClick={() => setOpen(true)}>
+        Anneta 5 €
+      </button>
+    );
+  }
+
+  return (
+    <form className="donate-card" action={action}>
+      <fieldset disabled={pending}>
+        <legend>Kuhu annetad? Kinkekaart asendub annetusega.</legend>
+        {DONATION_PLACES.map((place, index) => (
+          <label className="choice" key={place.id}>
+            <input type="radio" name="place" value={place.id} defaultChecked={index === 0} />
+            <span><b>{place.name}</b>{place.description}</span>
+          </label>
+        ))}
+      </fieldset>
+      {state?.error && <p className="form-error" role="alert">{state.error}</p>}
+      <div className="donate-card__actions">
+        <button type="submit" className="btn btn--small btn--auto" disabled={pending}>
+          {pending ? "Salvestan…" : "Kinnita annetus"}
+        </button>
+        <button type="button" className="textlink" disabled={pending} onClick={() => setOpen(false)}>Tühista</button>
+      </div>
+    </form>
   );
 }

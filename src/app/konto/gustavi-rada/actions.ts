@@ -6,7 +6,7 @@ import { getMember } from "@/lib/auth";
 import { getNow } from "@/lib/demo-now";
 import { perkRefusalMessage } from "@/lib/perk-messages";
 import type { PrizeChoice } from "@/lib/perks";
-import { choosePrizeInSupabase, redeemPerkInSupabase } from "@/lib/supabase-perk-store";
+import { choosePrizeInSupabase, donateGiftCardInSupabase, redeemPerkInSupabase } from "@/lib/supabase-perk-store";
 import { giftCardIdForPerk } from "@/lib/supabase-prize";
 
 export type PerkActionState = { error?: string; done?: boolean } | undefined;
@@ -39,6 +39,24 @@ export async function choosePrizeAction(perkId: number, _state: PerkActionState,
 
   revalidatePath("/konto", "layout");
   redirect(target);
+}
+
+/** "Kinnita annetus" on an unused prize-stop gift card: it becomes a donation to the chosen place. */
+export async function donateGiftCardAction(perkId: number, _state: PerkActionState, formData: FormData): Promise<PerkActionState> {
+  const member = await getMember("/konto/kinkekaardid");
+  // One of DONATION_PLACES' ids; donateGiftCard refuses anything else.
+  const placeId = formData.get("place");
+
+  try {
+    const result = await donateGiftCardInSupabase(member.id, perkId, placeId, await getNow());
+    if (result.status !== "donated") return { error: perkRefusalMessage(result.status) };
+  } catch (error) {
+    console.error("Could not donate the gift card", error);
+    return { error: "Annetust ei õnnestunud salvestada. Proovi hetke pärast uuesti." };
+  }
+
+  revalidatePath("/konto", "layout");
+  redirect(`/konto/gustavi-rada/annetus?koht=${encodeURIComponent(String(placeId))}`);
 }
 
 /** "Märgi kasutatuks" (demo only). */

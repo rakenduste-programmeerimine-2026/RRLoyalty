@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { euros, giftCardsView, type BirthdayCardRow, type GiftCardRow } from "./gift-cards";
+import { euros, giftCardsView, walletCards, type BirthdayCardRow, type GiftCardRow } from "./gift-cards";
 
 const now = new Date("2026-11-12T12:00:00Z");
 const day = (iso: string) => new Date(`${iso}T10:00:00Z`);
@@ -13,6 +13,7 @@ const card = (overrides: Partial<GiftCardRow>): GiftCardRow => ({
   validUntil: day("2027-01-10"),
   stopAt: 100,
   redeemedAt: null,
+  walletAddedAt: null,
   ...overrides,
 });
 
@@ -69,5 +70,24 @@ describe("euros", () => {
   it("drops cents from whole amounts", () => {
     expect(euros(5)).toBe("5 €");
     expect(euros(7.5)).toBe("7,50 €");
+  });
+});
+
+describe("walletCards", () => {
+  it("lists the added cards that can still be used, oldest addition first", () => {
+    const cards = [
+      card({ id: 1, walletAddedAt: day("2026-11-11") }),
+      card({ id: 2, walletAddedAt: day("2026-11-10") }),
+      card({ id: 3 }),
+    ];
+    expect(walletCards(cards, now).map((c) => c.id)).toEqual([2, 1]);
+  });
+
+  it("leaves out used and expired cards", () => {
+    const cards = [
+      card({ id: 1, walletAddedAt: day("2026-11-10"), redeemedAt: day("2026-11-11") }),
+      card({ id: 2, walletAddedAt: day("2026-11-10"), validUntil: day("2026-11-11") }),
+    ];
+    expect(walletCards(cards, now)).toEqual([]);
   });
 });

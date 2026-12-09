@@ -4,6 +4,7 @@
 import "server-only";
 import type { BirthdayCardRow, GiftCardRow } from "./gift-cards";
 import { lapPointsOf } from "./laps";
+import { createAdminClient } from "./supabase/admin";
 import { createClient } from "./supabase/server";
 
 type GiftCardDbRow = {
@@ -13,10 +14,11 @@ type GiftCardDbRow = {
   amount: number | string;
   min_purchase: number | string;
   valid_until: string;
+  wallet_added_at: string | null;
   perks: { stop_at: number | null; redeemed_at: string | null } | null;
 };
 
-const GIFT_CARD_COLUMNS = "id, perk_id, code, amount, min_purchase, valid_until, perks(stop_at, redeemed_at)";
+const GIFT_CARD_COLUMNS = "id, perk_id, code, amount, min_purchase, valid_until, wallet_added_at, perks(stop_at, redeemed_at)";
 
 const toGiftCard = (row: GiftCardDbRow): GiftCardRow => ({
   id: row.id,
@@ -27,6 +29,7 @@ const toGiftCard = (row: GiftCardDbRow): GiftCardRow => ({
   validUntil: new Date(row.valid_until),
   stopAt: row.perks?.stop_at ?? null,
   redeemedAt: row.perks?.redeemed_at ? new Date(row.perks.redeemed_at) : null,
+  walletAddedAt: row.wallet_added_at ? new Date(row.wallet_added_at) : null,
 });
 
 export async function loadGiftCards(
@@ -71,4 +74,19 @@ export async function loadGiftCard(id: number): Promise<GiftCardRow | null> {
     .maybeSingle<GiftCardDbRow>();
   if (error) throw new Error(`Could not read the gift card: ${error.message}`);
   return data ? toGiftCard(data) : null;
+}
+
+/**
+ * Adds one of the member's gift cards to their wallet. Server only: the caller
+ * must have checked that memberId is the signed-in member and that the card is usable.
+ * Adding twice keeps the first time.
+ */
+export async function addGiftCardToWallet(memberId: string, id: number, at: Date): Promise<void> {
+  const { error } = await createAdminClient()
+    .from("gift_cards")
+    .update({ wallet_added_at: at.toISOString() })
+    .eq("id", id)
+    .eq("member_id", memberId)
+    .is("wallet_added_at", null);
+  if (error) throw new Error(`Could not add the gift card to the wallet: ${error.message}`);
 }

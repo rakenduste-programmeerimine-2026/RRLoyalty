@@ -63,7 +63,8 @@ The agreed rules for the prototype. When the code or an issue disagrees with thi
 - `/demo`, hidden from navigation, adds purchases from any channel, triggers name days and birthdays, and skips ahead 3 days or 6 months.
   - It keeps a demo date per browser, and every page uses it as "today". It only moves ahead, until "Tagasi tänasesse" returns it to the real date.
   - Triggering a name day or birthday moves the demo date to the member's next one. On the birthday the card is given as usual, once a year.
-- "Lisa walletisse" on the gift card and the club card, and "Jaga sõpradega" on the donation screen. They only show a message ("Kinkekaart lisatud walletisse", "Kaart lisatud walletisse", "Link kopeeritud"); nothing is added to a wallet or shared.
+- "Lisa walletisse" on the club card, and "Jaga sõpradega" on the donation screen. They only show a message ("Kaart lisatud walletisse", "Link kopeeritud"); nothing is added to a wallet or shared.
+- "Lisa walletisse" on a gift card makes no real wallet pass, but the card is saved as added and then shows in Wallet-kaart for as long as it can be used (the owner's decision, 2026-12-09).
 
 ## Demo
 

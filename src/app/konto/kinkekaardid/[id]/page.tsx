@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { GiftCardPerk } from "@/components/GiftCardPerk";
-import { NotWiredButton } from "@/components/NotWiredButton";
+import { AddToWalletButton } from "@/components/AddToWalletButton";
 import { Screen } from "@/components/Screen";
 import { ShopError, ShopLoading } from "@/components/ShopError";
 import { getMember } from "@/lib/auth";
@@ -54,8 +54,8 @@ async function GiftCardDetails({ params }: { params: Params }) {
       footer={
         <>
           <Link className="btn btn--ghost" href="/konto/gustavi-rada">Tagasi teekonnale</Link>
-          {/* Simulated in the prototype: it only shows the message (docs/program-rules.md). A used or expired card can't be added. */}
-          {!used && !expired && <NotWiredButton message="Kinkekaart lisatud walletisse">Lisa walletisse</NotWiredButton>}
+          {/* Simulated: no real wallet pass, but the card shows in Wallet-kaart (docs/program-rules.md). A used or expired card can't be added. */}
+          {!used && !expired && <AddToWalletButton giftCardId={card.id} added={card.walletAddedAt !== null} />}
         </>
       }
     >

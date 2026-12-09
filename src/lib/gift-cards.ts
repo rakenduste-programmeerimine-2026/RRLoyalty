@@ -14,6 +14,8 @@ export type GiftCardRow = {
   stopAt: number | null;
   /** The perk's redeemed_at: set by "Märgi kasutatuks". */
   redeemedAt: Date | null;
+  /** When the member added the card to their (simulated) wallet, or null. */
+  walletAddedAt: Date | null;
 };
 
 /** A birthday perk (perks.source = 'birthday'). */
@@ -52,7 +54,7 @@ export function euros(amount: number): string {
   return Number.isInteger(amount) ? `${amount} €` : `${amount.toFixed(2).replace(".", ",")} €`;
 }
 
-function cardState(card: { redeemedAt: Date | null; validUntil: Date }, now: Date): CardState {
+export function cardState(card: { redeemedAt: Date | null; validUntil: Date }, now: Date): CardState {
   if (card.redeemedAt) return "used";
   return card.validUntil > now ? "active" : "expired";
 }
@@ -79,4 +81,11 @@ export function giftCardsView(cards: GiftCardRow[], birthdays: BirthdayCardRow[]
       .filter((card) => cardState({ redeemedAt: card.redeemedAt, validUntil: card.expiresAt }, now) === "active")
       .map((card) => ({ id: card.id, code: card.code, validUntil: card.expiresAt })),
   };
+}
+
+/** The cards in the member's wallet: added by them and still usable, oldest addition first. */
+export function walletCards(cards: GiftCardRow[], now: Date): GiftCardRow[] {
+  return cards
+    .filter((card) => card.walletAddedAt !== null && cardState(card, now) === "active")
+    .sort((a, b) => a.walletAddedAt!.getTime() - b.walletAddedAt!.getTime());
 }

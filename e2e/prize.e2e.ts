@@ -17,6 +17,13 @@ test.describe.serial("prize stops", () => {
     await expect(page.getByRole("heading", { name: "5 € kinkekaart on sinu!" })).toBeVisible();
     await expect(page.getByRole("img", { name: /QR-kood: GUSTAV-/ })).toBeVisible();
 
+    // "Lisa walletisse" is simulated, but the card then shows in Wallet-kaart.
+    await page.getByRole("button", { name: "Lisa walletisse" }).click();
+    await expect(page.getByRole("link", { name: "Vaata walletis" })).toBeVisible();
+    await page.goto("/konto/wallet-kaart");
+    await expect(page.getByRole("heading", { name: "Kinkekaardid walletis" })).toBeVisible();
+    await expect(page.getByRole("img", { name: /QR-kood: GUSTAV-/ }).first()).toBeVisible();
+
     // The prize is used up: choosing again isn't offered.
     await page.goto("/konto/gustavi-rada/tasu");
     await expect(page.getByRole("heading", { name: "Praegu pole tasu valida" })).toBeVisible();
